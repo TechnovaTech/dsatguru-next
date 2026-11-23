@@ -6,7 +6,7 @@ import { logActivity, prettyPath } from '../../lib/clientActivity'
 import { usePathname, useRouter } from 'next/navigation'
 import {
   FiGrid, FiUsers, FiBookOpen, FiDatabase, FiClipboard, FiCheckSquare, FiList, FiSettings,
-  FiLogOut, FiChevronDown, FiMenu, FiX, FiSun, FiMoon,
+  FiLogOut, FiChevronDown, FiMenu, FiX, FiSun, FiMoon, FiVideo,
 } from 'react-icons/fi'
 
 const ADMIN_SECTIONS = [
@@ -67,6 +67,8 @@ const ADMIN_SECTIONS = [
       { label: 'Communication', path: '/admin/communication' },
       { label: 'Messages', path: '/admin/messages' },
       { label: 'Bug Reports', path: '/admin/bug-reports' },
+      { label: 'Class Guard', path: '/admin/guard-incidents' },
+      { label: 'Class Activity Log', path: '/admin/meeting-logs' },
       { label: 'Comparison Table', path: '/admin/comparison' },
       { label: 'Payments', path: '/admin/payments' },
       { label: 'Settings', path: '/admin/settings' },
@@ -75,6 +77,10 @@ const ADMIN_SECTIONS = [
 ]
 
 const TUTOR_SECTIONS = [
+  // A TutorAdmin runs classes but has no Courses menu, so the live-class
+  // screen is reachable here rather than through the full course editor.
+  { id: 'live', label: 'Live Classes', icon: FiVideo, path: '/tutor/live-classes' },
+
   {
     id: 'tutor', label: 'Tutor Tests', icon: FiCheckSquare, items: [
       { label: 'Tutor Question Bank', path: '/admin/tutor/question-bank' },
@@ -93,6 +99,14 @@ const TUTOR_SECTIONS = [
   },
 ]
 
+// Every path a TutorAdmin is allowed to open, taken straight from their menu so
+// adding a section grants it automatically and removing one revokes it.
+const TUTOR_ADMIN_PATHS = TUTOR_SECTIONS.flatMap((s) => [s.path, ...(s.items || []).map((i) => i.path)]).filter(Boolean)
+function tutorAdminMayOpen(pathname) {
+  if (!pathname) return false
+  return TUTOR_ADMIN_PATHS.some((p) => pathname === p || pathname.startsWith(p + '/'))
+}
+
 export default function AdminLayout({ children }) {
   const { user, logout, loading } = useAuth()
   const router = useRouter()
@@ -103,10 +117,21 @@ export default function AdminLayout({ children }) {
   const [bugUnread, setBugUnread] = useState(0)
 
   useEffect(() => {
-    if (!loading && (!user || !['Admin', 'TutorAdmin'].includes(user.role))) {
+    if (loading) return
+    if (!user || !['Admin', 'TutorAdmin'].includes(user.role)) {
       router.push('/login')
+      return
     }
-  }, [user, loading, router])
+    // A TutorAdmin's menu only ever showed their own screens, but the pages
+    // themselves were reachable by typing the URL. The APIs behind them now
+    // refuse a TutorAdmin, so the page would load empty rather than leak
+    // anything — but an admin screen that half-renders and then fails is a
+    // worse answer than not opening it. The allowed paths are read off
+    // TUTOR_SECTIONS so this can never drift out of step with the menu.
+    if (user.role === 'TutorAdmin' && !tutorAdminMayOpen(pathname)) {
+      router.replace(TUTOR_SECTIONS[0]?.path || TUTOR_SECTIONS[0]?.items?.[0]?.path || '/tutor/live-classes')
+    }
+  }, [user, loading, router, pathname])
 
   useEffect(() => { setMobileOpen(false); setOpenMenu(null) }, [pathname])
 

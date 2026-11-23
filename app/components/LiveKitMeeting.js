@@ -175,12 +175,23 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
   // ── Live Captions via Web Speech API ──────────────────────────────────────
   const CAPTION_CHANNEL = 'caption'
   const captionsOnRef = useRef(false)
+  // Speech monitoring runs whether or not captions are displayed: the CC button
+  // belongs to the person being monitored, so a guard that only listens while
+  // they leave it switched on is a guard they can switch off. captionsOnRef now
+  // controls the DISPLAY only; this controls the recogniser.
+  const monitorRef = useRef(false)
+  const [monitorState, setMonitorState] = useState('off') // off | listening | blocked | unsupported
   const captionErrorShownRef = useRef(false)
+  // How many times a permission error has been treated as a race rather
+  // than a refusal. Reset when the monitor is deliberately restarted.
+  const permissionRetryRef = useRef(0)
 
   // Hard stop on unmount — otherwise leaving the meeting leaves the mic hot in
   // the onend restart loop and keeps setState-ing an unmounted tree.
   useEffect(() => () => {
+    import('../../lib/meetingOcr').then((m) => m.disposeOcr()).catch(() => {})
     captionsOnRef.current = false
+    monitorRef.current = false
     const rec = recognitionRef.current
     if (rec) {
       try { rec.onend = null; rec.onerror = null; rec.onresult = null } catch {}
@@ -192,6 +203,32 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
   const captionLangRef = useRef(captionLang)
   useEffect(() => { captionLangRef.current = captionLang }, [captionLang])
 
+  // The handle on this session's audit trail. Declared up here, above the
+  // speech monitor, because the monitor records what it is doing through it -
+  // and a hook's dependency array is read during render, so a `const` further
+  // down the component would throw before the room ever appeared.
+  const loggerRef = useRef(null)
+  const pendingLogRef = useRef([])
+  /**
+   * Record a meeting action.
+   *
+   * The logger is imported asynchronously, so for the first moment of a
+   * meeting there is nothing to log to - and that moment is precisely when
+   * speech monitoring either starts or fails. Those events used to vanish,
+   * which is why the log showed no reason for the microphone going deaf.
+   * They are held here instead and handed over as soon as it exists.
+   */
+  const logAction = useCallback((kind, detail) => {
+    try {
+      const live = loggerRef.current
+      if (live) live.log(kind, detail)
+      else if (pendingLogRef.current.length < 200) pendingLogRef.current.push([kind, detail])
+    } catch { /* logging never breaks a class */ }
+  }, [])
+
+  // Builds and starts a recogniser. The recogniser opens its OWN audio stream,
+  // independent of the track the room publishes, so muting in the meeting does
+  // not quiet it - see the monitoring effect below for what that now means.
   const startCaptions = useCallback(() => {
     if (typeof window === 'undefined') return
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -202,23 +239,51 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
     }
 
     if (recognitionRef.current) {
-      try { recognitionRef.current.stop() } catch {}
+      // Let go of the slot BEFORE stopping. The old instance's handlers decide
+      // whether they are still current by looking at this ref, so stopping
+      // first leaves a window where a dying recognizer still believes it owns
+      // the slot and schedules its own replacement.
+      const old = recognitionRef.current
       recognitionRef.current = null
+      try { old.stop() } catch {}
     }
 
-    const createRec = () => {
+    // `continuation` marks a recognizer that is replacing one Chrome ended on
+    // its own, rather than a fresh start. Only the fresh one is worth a line
+    // in the log - Chrome restarts every few seconds and the churn would bury
+    // everything else.
+    const createRec = (continuation = false) => {
       const rec = new SR()
       rec.continuous = true
       rec.interimResults = true
-      rec.lang = captionLang || 'en-US' // Use state directly
+      // Read through the ref, not the closure. `captionLang` is not a
+      // dependency of startCaptions, so a recognizer built after someone
+      // switched language was still being created with the OLD one - switch
+      // to Hindi and back and it could end up listening in the wrong language
+      // while the menu said otherwise.
+      rec.lang = captionLangRef.current || 'en-US'
+
+      // True once this instance has been replaced. Every handler below checks
+      // it, because a recognizer that is no longer the current one must not
+      // touch shared state or start anything.
+      //
+      // Without this, toggling captions set two recognizers running at once:
+      // starting the new one aborted the old one, the old one's `onend` saw
+      // monitoring was still wanted and restarted ITSELF, which aborted the
+      // new one... and so on, several times a second. Nothing was ever
+      // listening long enough to hear a sentence, which is why speech never
+      // reached the guard at all.
+      const isStale = () => recognitionRef.current !== rec
 
       rec.onstart = () => {
-        console.log('Speech Recognition Started with lang:', rec.lang)
+        if (isStale()) return
         setCaptionStatus('listening')
+        setMonitorState('listening')
+        if (!continuation) logAction('speech', `listening (${rec.lang})`)
       }
 
       rec.onresult = (e) => {
-        console.log('Recognition Result Received:', e.results)
+        if (isStale()) return
         let interim = ''
         let hasFinal = false
         for (let i = e.resultIndex; i < e.results.length; i++) {
@@ -231,6 +296,21 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
             const id = Date.now()
             const speakerName = displayName || personName(localParticipant, 'Host')
             
+            // Always scanned. This is the part the CC button must not control.
+            reportGuard('speech', text)
+            // Recorded too, so "the mic never heard me" can be told apart from
+            // "it heard me and the rules let it through" - which are very
+            // different faults and look identical from the outside.
+            logAction('speech', `heard: ${text}`)
+
+            // Shown, shared and recorded only if captions were asked for.
+            // Broadcasting a line nobody switched captions on for would put
+            // words on other people's screens unasked, and writing it into the
+            // transcript would save a recording of a class that was never
+            // told it was being transcribed.
+            // `continue`, not `return`. One event can carry several final
+            // results, and returning abandoned every one after the first.
+            if (!captionsOnRef.current) continue
             setFinalLines(prev => [...prev.slice(-2), { id, speaker: speakerName, text }])
             setMeetingTranscript(prev => {
               const newLine = `[${new Date().toLocaleTimeString()}] ${speakerName}: ${text}\n`
@@ -258,37 +338,69 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
       }
 
       rec.onerror = (e) => {
+        if (isStale()) return
         console.error('Speech Recognition Error:', e.error)
+        // `no-speech` is just silence and `aborted` is a handover; both are
+        // normal and both repeat endlessly. The rest are real.
+        if (e.error !== 'no-speech' && e.error !== 'aborted') {
+          logAction('speech', `error: ${e.error}`)
+        }
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          // The room takes the microphone at the same moment this does, and
+          // the first attempt can land before the browser has settled the
+          // permission. A couple of retries tell that race apart from someone
+          // genuinely refusing - without them, a race silenced the guard for
+          // the whole class and left no trace of why.
+          if (permissionRetryRef.current < 2 && monitorRef.current) {
+            permissionRetryRef.current += 1
+            logAction('speech', `microphone not ready, retry ${permissionRetryRef.current}`)
+            const racing = recognitionRef.current
+            recognitionRef.current = null
+            try { racing?.stop() } catch {}
+            setTimeout(() => { if (monitorRef.current) startCaptions() }, 2000)
+            return
+          }
           // Permission is not going to appear on a retry — stop the loop dead
           // and tell the user once.
           captionsOnRef.current = false
+          monitorRef.current = false
           setCaptionsOn(false)
           setCaptionStatus('error')
+          setMonitorState('blocked')
           if (!captionErrorShownRef.current) {
             captionErrorShownRef.current = true
             toast.error('Microphone access is blocked, so captions are off. Allow the mic in your browser to use them.')
           }
-          try { recognitionRef.current?.stop() } catch {}
+          // Same handover order as everywhere else: drop the slot first, so
+          // this instance is definitively stale before it is told to stop.
+          const dead = recognitionRef.current
+          recognitionRef.current = null
+          try { dead?.stop() } catch {}
         } else if (e.error === 'network') {
           setCaptionStatus('error')
         }
       }
 
       rec.onend = () => {
-        console.log('Speech Recognition Ended')
+        // Replaced. The instance that replaced it is already running.
+        if (isStale()) return
         setInterimText('')
-        if (!captionsOnRef.current) {
+        if (!monitorRef.current) {
           setCaptionStatus('idle')
+          setMonitorState('off')
           return
         }
-        // Auto-restart if still enabled
+        // Chrome ends the session every so often on its own; restarting is what
+        // makes it continuous.
         setTimeout(() => {
-          if (!captionsOnRef.current) return
+          // Something may have replaced this instance during the 300ms wait.
+          if (!monitorRef.current || isStale()) return
           try {
-            const newRec = createRec()
-            newRec.start()
+            // Claim the slot BEFORE starting, so the old instance's handlers
+            // see themselves as stale the moment the new one exists.
+            const newRec = createRec(true)
             recognitionRef.current = newRec
+            newRec.start()
           } catch (err) {
             console.error('Failed to restart recognition:', err)
           }
@@ -300,13 +412,13 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
 
     try {
       const rec = createRec()
-      rec.start()
       recognitionRef.current = rec
+      rec.start()
     } catch (err) {
       console.error('Failed to start recognition:', err)
       setCaptionStatus('error')
     }
-  }, [room, displayName])
+  }, [room, displayName, logAction])
 
   // Receive captions from others
   useEffect(() => {
@@ -326,7 +438,41 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
     return () => room.off(RoomEvent.DataReceived, handler)
   }, [room])
 
-  // Toggle captions
+  // ── Speech monitoring runs for the whole class ──────────────────────────
+  //
+  // It used to follow the microphone button: on while unmuted, off the moment
+  // it was muted. The reasoning was that a muted person cannot be heard by
+  // anybody, so there is nothing to police - and the side effect was that a
+  // muted person's private words were not transcribed either.
+  //
+  // That is not what was asked for. Monitoring now starts with the room and
+  // stays up, whatever the microphone button says and whether or not captions
+  // are on. The consequence is worth stating plainly: somebody who mutes
+  // themselves to take a call is still being listened to, and can still be
+  // suspended for what they say while nobody in the class can hear them.
+  //
+  // The start is DELAYED on purpose. The room asks for the microphone at the
+  // same moment this does, and the first attempt could land before the
+  // browser had settled that permission - which came back `not-allowed` and
+  // switched monitoring off for the rest of the class. Pressing CC later
+  // called startCaptions() directly, bypassing that dead flag, which is
+  // exactly why it looked as though only CC worked.
+  useEffect(() => {
+    if (!room) return
+    const SR = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
+    if (!SR) { setMonitorState('unsupported'); return }
+    if (monitorState === 'blocked') return
+    if (monitorRef.current) return
+
+    monitorRef.current = true
+    logAction('speech', 'starting the monitor')
+    // No cleanup timer on purpose: the hard-stop effect above clears
+    // monitorRef on unmount, and the guard below reads it at fire time. A
+    // cleanup here would be cancelled and re-armed on every state change.
+    const t = setTimeout(() => { if (monitorRef.current) startCaptions() }, 1200)
+    return () => { if (!monitorRef.current) clearTimeout(t) }
+  }, [room, monitorState, startCaptions, logAction])
+
   const toggleCaptions = () => {
     if (!captionsOn) {
       setShowTranscript(true)
@@ -335,17 +481,16 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
       
       captionsOnRef.current = true
       captionErrorShownRef.current = false
+      // A deliberate restart deserves a fresh set of retries: the microphone
+      // may well have been granted since the automatic attempt gave up.
+      permissionRetryRef.current = 0
       setCaptionsOn(true)
       setCaptionStatus('idle') // will update to listening onstart
       startCaptions()
     } else {
+      // Captions come off the screen; monitoring carries on underneath.
       captionsOnRef.current = false
       setCaptionsOn(false)
-      setCaptionStatus('idle')
-      if (recognitionRef.current) {
-        try { recognitionRef.current.stop() } catch {}
-        recognitionRef.current = null
-      }
       setInterimText('')
       setFinalLines([])
     }
@@ -372,8 +517,11 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
 
   const sendChat = () => {
     if (!chatInput.trim() || !room) return
-    const msg = JSON.stringify({ type: 'chat', text: chatInput.trim() })
+    const outgoing = chatInput.trim()
+    const msg = JSON.stringify({ type: 'chat', text: outgoing })
     room.localParticipant.publishData(new TextEncoder().encode(msg), { reliable: true })
+    reportGuard('chat', outgoing)
+    logAction('chat', `sent: ${outgoing}`)
     setChatMessages(prev => [...prev, {
       sender: displayName,
       text: chatInput.trim(),
@@ -516,6 +664,7 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
     try {
       await room.localParticipant.setMicrophoneEnabled(enabled)
       setMicOn(enabled)
+      logAction('mic', enabled ? 'microphone on' : 'microphone muted')
     } catch {
       // A denied or unavailable mic rejects here. The room already raises the
       // "Microphone blocked" card through onMediaDeviceFailure, so all this
@@ -641,6 +790,7 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
     try {
       await room.localParticipant.setCameraEnabled(enabled)
       setCamOn(enabled)
+      logAction('cam', enabled ? 'camera on' : 'camera off')
     } catch {
       // Same as the mic: onMediaDeviceFailure owns the message, this just
       // keeps the button in step with the room and stops the rejection.
@@ -648,12 +798,139 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
     }
   }
 
+  // ── Contact guard ─────────────────────────────────────────────────────
+  // Anything a person types, writes or says goes to the server to be scanned.
+  // The decision is NOT made here: the browser is the thing being policed, so
+  // a client-side check is one dev-tools window away from being skipped. This
+  // only reports, and acts on what the server says came back.
+  // `opts.image` is a board snapshot as a data URL. Handwriting cannot be read
+  // in the browser, so the picture goes to the server and the server reads it.
+  // ── The class audit trail ────────────────────────────────────────────────
+  //
+  // Every click and key press by this person, batched and sent to
+  // /api/meetings/log. It is built once per page load and torn down with the
+  // room, so a rejoin is a new session rather than a gap in one.
+  //
+  // Password fields are excluded inside lib/meetingLog.js, before anything is
+  // queued - a log that captures credentials is a breach waiting to happen.
+  useEffect(() => {
+    let live = true
+    let logger = null
+    void (async () => {
+      const { createMeetingLogger } = await import('../../lib/meetingLog')
+      if (!live) return
+      logger = createMeetingLogger({
+        roomName,
+        meetingTitle: meetingTitle || '',
+        authKey,
+        userName: displayName || '',
+        isHost: !!isAdmin,
+      })
+      if (!logger) return
+      loggerRef.current = logger
+      logger.attach()
+      // Whatever happened before this module arrived. Their offsets are a
+      // shade late - they are stamped on hand-over, not on the event - but a
+      // second of skew beats losing the first second entirely.
+      const queued = pendingLogRef.current
+      pendingLogRef.current = []
+      for (const [k, d] of queued) logger.log(k, d)
+    })()
+    return () => {
+      live = false
+      try { logger?.stop() } catch { /* never break teardown */ }
+      loggerRef.current = null
+    }
+  }, [roomName, meetingTitle, authKey, displayName, isAdmin])
+
+  const reportGuard = useCallback(async (source, text, opts = {}) => {
+    if ((!text || !String(text).trim()) && !opts.image) return
+    try {
+      const authToken = localStorage.getItem(authKey)
+      const res = await fetch('/api/meetings/guard', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}) },
+        body: JSON.stringify({
+          source,
+          text: text || '',
+          roomName,
+          meetingTitle: meetingTitle || '',
+          ocr: !!opts.ocr,
+          ...(opts.image ? { image: opts.image } : {}),
+        }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (data?.action && data.action !== 'none') {
+        logAction('guard', `${source} flagged: ${data.action}`)
+      }
+      if (data?.action === 'suspended') {
+        // The account is already closed server-side and the room has been told
+        // to drop them; this is only so they are not left staring at a frozen
+        // screen wondering what happened.
+        toast.error('Your account has been suspended for sharing contact details in class.')
+        setTimeout(() => {
+          try { localStorage.removeItem(authKey) } catch {}
+          window.location.href = '/login?suspended=1'
+        }, 2500)
+      }
+    } catch { /* never block the lesson on the guard being unreachable */ }
+  }, [authKey, roomName, meetingTitle, toast, logAction])
+
+  // This sits AFTER reportGuard on purpose. It was above it, and a
+  // useEffect's dependency array is evaluated during render — so naming a
+  // `const` that had not been reached yet threw "Cannot access
+  // 'reportGuard' before initialization" and took the whole room down the
+  // moment anyone opened a meeting.
+  // While this person is sharing their screen, a frame is read every 4 seconds
+  // and anything on it is scanned. Fast enough that a number typed into a
+  // notepad and deleted again still lands in at least one frame. Only the sharer does this — every
+  // viewer running OCR on the same picture would be the same work N times.
+  // A screen is rendered text, which is what Tesseract is actually good at.
+  useEffect(() => {
+    if (!screenSharing || !room) return
+    let stop = false
+    let pacer
+    let timer
+
+    const run = async () => {
+      const { readImage, frameFromVideo, makePacer } = await import('../../lib/meetingOcr')
+      if (stop) return
+      pacer = pacer || makePacer(4000)
+      timer = setInterval(() => {
+        if (stop) return
+        pacer(async () => {
+          const pub = [...(room.localParticipant?.videoTrackPublications?.values?.() || [])]
+            .find((p) => p.source === Track.Source.ScreenShare)
+          const el = pub?.track?.attachedElements?.[0] || pub?.track?.mediaStreamTrack && null
+          // Attach a detached track to a throwaway element so there is always
+          // something with a current frame to read.
+          let temp = null
+          let video = el
+          if (!video && pub?.track) { temp = pub.track.attach(); video = temp }
+          try {
+            const canvas = frameFromVideo(video)
+            if (canvas) {
+              const text = await readImage(canvas)
+              if (text && !stop) reportGuard('screenshare', text, { ocr: true })
+            }
+          } finally {
+            if (temp && pub?.track) { try { pub.track.detach(temp) } catch {} }
+          }
+        })
+      }, 1500)
+    }
+    run()
+
+    return () => { stop = true; clearInterval(timer) }
+  }, [screenSharing, room, reportGuard])
+
   const toggleScreen = async () => {
     if (!room) return
     const enabled = !screenSharing
     try {
       await room.localParticipant.setScreenShareEnabled(enabled)
       setScreenSharing(enabled)
+      logAction('share', enabled ? 'started sharing their screen' : 'stopped sharing')
     } catch (e) {
       // Dismissing the browser's "choose what to share" picker rejects right
       // here, with the same NotAllowedError a denied camera prompt gives.
@@ -742,7 +1019,7 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
   }
 
   return (
-    <div className="studio st-stage fixed inset-0 z-50 flex select-none flex-col">
+    <div data-log="meeting stage" className="studio st-stage fixed inset-0 z-50 flex select-none flex-col">
 
       {/* ── Waiting room (host only) ── */}
       {isAdmin && lobby.length > 0 && (
@@ -789,6 +1066,25 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
             </div>
           </div>
           {isAdmin && <span className="st-badge st-badge-host flex-shrink-0">Host</span>}
+          {/* Speech in this room is transcribed and checked for contact
+              details. People have to be told that - the browser sends the
+              audio to a speech service to do it, and transcribing someone
+              without notice is a legal problem in most places this is sold,
+              not just an unkind one. So the badge is always visible while
+              monitoring is live, and it is not dismissible. */}
+          {monitorState === 'listening' ? (
+            <span className="st-badge st-badge-live flex-shrink-0" title="Speech is transcribed and checked for shared contact details. Activity in this class is recorded.">
+              <span className="st-live-dot" /> Monitored
+            </span>
+          ) : (
+            /* Clicks and key presses are recorded for every class, whether or
+               not speech monitoring is running. Telling people only when the
+               microphone is on would be a half-truth, so the badge is here
+               too - quieter, and equally undismissable. */
+            <span className="st-badge flex-shrink-0" title="Activity in this class is recorded">
+              Recorded
+            </span>
+          )}
         </div>
 
         <div className="flex flex-shrink-0 items-center gap-1.5 md:gap-2">
@@ -1006,6 +1302,7 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
                   .filter(pp => pp.identity !== localParticipant?.identity)
                   .map(pp => ({ id: pp.identity, name: personName(pp) }))}
                 onCanDrawChange={setBoardCanDraw}
+                onGuardText={reportGuard}
               />
             </div>
         </div>
@@ -1258,10 +1555,15 @@ function MeetingRoom({ roomName, displayName, isAdmin, onClose, meetingTitle, me
                             setLangSearch('')
                             // Restart recognition with new language immediately
                             if (recognitionRef.current) {
-                              try { recognitionRef.current.abort() } catch {}
+                              const old = recognitionRef.current
                               recognitionRef.current = null
+                              try { old.abort() } catch {}
                             }
-                            if (captionsOnRef.current) {
+                            // Restart whenever monitoring is wanted, not only
+                            // when captions are on. Gating this on captions
+                            // meant switching language with CC off killed the
+                            // guard's ear for the rest of the class, silently.
+                            if (monitorRef.current || captionsOnRef.current) {
                               setTimeout(() => startCaptions(), 200)
                             }
                           }}

@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server'
 import { connectDB } from '../../../../lib/db'
 import User from '../../../../lib/models/User'
 import { verifyToken, getTokenFromRequest } from '../../../../lib/auth'
+import { STAFF_ROLES } from '../../../../lib/constants/roles'
+import { scanText } from '../../../../lib/contactGuard'
 
 export async function GET(request) {
   try {
@@ -54,6 +56,24 @@ export async function PUT(request) {
     if (!decoded) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const { name, phone, dateOfBirth, nextExamDate, lastAttemptDate, targetExamDate, totalDsatAttempts } = await request.json()
+
+    // The display name shown beside someone's video in every class comes from
+    // this field, by way of the login token. A tutor who sets it to
+    // "Rahul 98765 43210" has their number on screen for the whole lesson
+    // without typing, writing or saying anything - the quietest way around the
+    // in-class guard, and it persists into every class they ever run.
+    //
+    // Only staff are screened. A student's own name is their business, and
+    // real names do contain digits a loose rule would object to.
+    if (name && STAFF_ROLES.includes(decoded.role)) {
+      const scan = scanText(String(name))
+      if (!scan.clean && (scan.confidence === 'high' || scan.confidence === 'medium')) {
+        return NextResponse.json(
+          { error: 'A display name cannot contain a phone number, an email address or a messaging handle.' },
+          { status: 400 },
+        )
+      }
+    }
 
     const updated = await User.findByIdAndUpdate(
       decoded.userId,

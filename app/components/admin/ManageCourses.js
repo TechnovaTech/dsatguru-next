@@ -533,41 +533,18 @@ function CourseContentManager({ course, onBack }) {
                     placeholder="Meeting title"
                   />
                   <div className="mb-2 grid grid-cols-2 gap-2">
-                    <select
-                      value={m.type || 'live-class'}
-                      onChange={(e) => {
-                        const updated = [...courseData.meetings]
-                        const t = e.target.value
-                        updated[index] = {
-                          ...updated[index],
-                          type: t,
-                          // Adopt the new type's default length unless the admin
-                          // already set one by hand.
-                          durationMinutes: updated[index].durationMinutes || MEETING_TYPES[t].defaultDuration,
-                        }
-                        setCourseData(prev => ({ ...prev, meetings: updated }))
-                      }}
-                      className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-indigo-500"
-                    >
-                      {Object.entries(MEETING_TYPES).map(([key, t]) => (
-                        <option key={key} value={key}>{t.icon} {t.label}</option>
-                      ))}
-                    </select>
-                    <div className="flex items-center gap-1.5">
-                      <input
-                        type="number"
-                        min="5"
-                        step="5"
-                        value={m.durationMinutes ?? MEETING_TYPES[m.type || 'live-class'].defaultDuration}
-                        onChange={(e) => {
-                          const updated = [...courseData.meetings]
-                          updated[index] = { ...updated[index], durationMinutes: Number(e.target.value) || 0 }
-                          setCourseData(prev => ({ ...prev, meetings: updated }))
-                        }}
-                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-indigo-500"
-                      />
-                      <span className="text-xs text-slate-500 whitespace-nowrap">min</span>
-                    </div>
+                    {/* The type picker and the duration box were here and have
+                        been taken out of the form. Every meeting is now created
+                        as a Live Class of 90 minutes, which is what they were
+                        almost always set to anyway.
+
+                        The VALUES still exist — they are written on create
+                        below, and lib/meetingStatus.js falls back to the same
+                        defaults for any meeting that lacks them. That matters:
+                        the join window is the scheduled start, the duration,
+                        and a 30-minute grace. A meeting with no duration would
+                        be treated as zero minutes long and shut students out
+                        half an hour after it began. */}
                   </div>
                   <input
                     type="datetime-local"
@@ -782,29 +759,12 @@ function CourseContentManager({ course, onBack }) {
                       </p>
                     </div>
                   )}
+                  {/* The hand-written transcript and summary boxes were here.
+                      The fields remain on the meeting: the Transcripts tab reads
+                      them, and save-transcript still fills the real one from the
+                      live captions when a host leaves. Typing one by hand was
+                      never the point. */}
                   <div className="flex flex-col gap-3 mt-2">
-                    <textarea
-                      value={m.transcript || ''}
-                      onChange={(e) => {
-                        const updated = [...courseData.meetings]
-                        updated[index] = { ...updated[index], transcript: e.target.value }
-                        setCourseData(prev => ({ ...prev, meetings: updated }))
-                      }}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-indigo-500"
-                      rows={4}
-                      placeholder="Paste or write meeting transcript here"
-                    />
-                    <textarea
-                      value={m.transcriptSummary || ''}
-                      onChange={(e) => {
-                        const updated = [...courseData.meetings]
-                        updated[index] = { ...updated[index], transcriptSummary: e.target.value }
-                        setCourseData(prev => ({ ...prev, meetings: updated }))
-                      }}
-                      className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-transparent focus:ring-2 focus:ring-indigo-500"
-                      rows={3}
-                      placeholder="Short summary of key points (optional)"
-                    />
                     <div className="flex gap-2">
                       <button
                         onClick={() => setCourseData(prev => ({

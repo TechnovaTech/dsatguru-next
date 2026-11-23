@@ -3,10 +3,12 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useAuth } from '../components/AuthContext'
 import { usePathname, useRouter } from 'next/navigation'
-import { FiGrid, FiUsers, FiFileText, FiAward, FiMessageSquare, FiLogOut, FiMenu, FiX } from 'react-icons/fi'
+import { STAFF_ROLES } from '../../lib/constants/roles'
+import { FiGrid, FiUsers, FiFileText, FiAward, FiMessageSquare, FiLogOut, FiMenu, FiX, FiVideo } from 'react-icons/fi'
 
 const NAV = [
   { label: 'Dashboard', icon: FiGrid, path: '/tutor/dashboard' },
+  { label: 'Live Classes', path: '/tutor/live-classes', icon: FiVideo },
   { label: 'My Students', icon: FiUsers, path: '/tutor/students' },
   { label: 'Test Sheets', icon: FiFileText, path: '/tutor/tests' },
   { label: 'Test Results', icon: FiAward, path: '/tutor/results' },
@@ -20,13 +22,16 @@ export default function TutorLayout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
-    if (!loading && (!user || user.role !== 'Tutor')) router.push('/login')
+    // All teaching staff, not just a plain Tutor: a TutorAdmin reaches the
+    // live-class screen from the admin shell, and bouncing them to /login was
+    // the link going nowhere.
+    if (!loading && (!user || !STAFF_ROLES.includes(user.role))) router.push('/login')
   }, [user, loading, router])
 
   useEffect(() => { setMobileOpen(false) }, [pathname])
 
   if (loading) return null
-  if (!user || user.role !== 'Tutor') return null
+  if (!user || !STAFF_ROLES.includes(user.role)) return null
 
   const handleLogout = async () => { await logout(); router.push('/login') }
   const isActive = (p) => pathname === p || pathname.startsWith(p + '/')

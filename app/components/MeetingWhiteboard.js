@@ -92,9 +92,13 @@ function senderIsHost(participant) {
 export default function MeetingWhiteboard({ isAdmin, roomName, meetingTitle, participants = [],
   authKey = 'token', boardsApi = '/api/meetings/boards',
   imagesApi = '/api/meetings/board-images',
-  pushApi = '/api/meetings/board-push', onCanDrawChange }) {
+  pushApi = '/api/meetings/board-push', onCanDrawChange, onGuardText }) {
   const room        = useRoomContext()
   const canvasRef   = useRef(null)
+  // Set by broadcastStroke whenever this client draws; cleared by the OCR pass.
+  const boardDirtyRef = useRef(false)
+  // When the board was last photographed because it was about to be wiped.
+  const lastCaptureRef = useRef(0)
   const drawing     = useRef(false)
   const lastPt      = useRef(null)
   const strokesRef  = useRef([])   // [{tool,color,size,pts:[{x,y}]}]
@@ -153,6 +157,114 @@ export default function MeetingWhiteboard({ isAdmin, roomName, meetingTitle, par
   useEffect(() => { editorsRef.current = editors }, [editors])
   const myId = room?.localParticipant?.identity || ''
   const canDraw = isAdmin || editors.includes(myId)
+
+  // Handwriting on the board, read every few seconds while it is changing.
+  //
+  // The picture goes to the server and the server reads it. This used to run
+  // tesseract.js here in the browser, which does not work on handwriting at
+  // all - a phone number written with the pen came back as "Ths H I) AL" -
+  // so nothing written by hand ever reached the guard. lib/meetingVision.js
+  // has the measurements.
+  //
+  // The sample has to be fast because a digit-at-a-time evasion walks through
+  // a slow one: write 9, wipe it, write 8, wipe it. The server assembles those
+  // fragments, and it can only assemble what it is sent.
+  //
+  // Idle boards cost nothing: the pass is skipped unless a stroke has landed
+  // since the last one, and a board with no ink on it is dropped before
+  // anything is encoded or sent.
+  useEffect(() => {
+    if (!onGuardText) return
+    let stop = false
+    let pacer
+    const timer = setInterval(async () => {
+      if (stop || !boardDirtyRef.current) return
+      if (!canvasRef.current) return
+      const { flattenToWhite, hasInk, makePacer } = await import('../../lib/meetingOcr')
+      pacer = pacer || makePacer(3500)
+      pacer(async () => {
+        boardDirtyRef.current = false
+        const mine = snapshotOwnInk()
+        if (!mine || stop) return
+        const flat = flattenToWhite(mine, 1100)
+        if (!flat || !hasInk(flat) || stop) return
+        // A cross-origin image dropped on the board taints the canvas, and a
+        // tainted canvas throws on export. Better to miss one board than to
+        // throw inside an interval for the rest of the class.
+        let image = ''
+        try { image = flat.toDataURL('image/png') } catch { return }
+        if (image && !stop) onGuardText('whiteboard', '', { ocr: true, image })
+      })
+    }, 1000)
+    return () => { stop = true; clearInterval(timer) }
+    // snapshotOwnInk and drawStroke are function declarations, hoisted with the
+    // component, so they are stable and are deliberately not dependencies.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onGuardText])
+
+  /**
+   * Read the board NOW, because it is about to be wiped.
+   *
+   * The timed pass only ever sees ink that outlives one sampling interval, and
+   * that is exactly what the evasion exploits: write two digits, rub them out,
+   * write three, rub them out. Nothing is ever on the board long enough to be
+   * photographed, so nothing is ever sent and there is nothing for the server
+   * to assemble.
+   *
+   * So the rubbing out is itself the trigger. Clear, undo and the first touch
+   * of the eraser all come through here first.
+   */
+  function captureBeforeErase() {
+    if (!onGuardText) return
+    const now = Date.now()
+    // One capture per gesture. An eraser drag is many events, not many boards.
+    if (now - lastCaptureRef.current < 700) return
+    lastCaptureRef.current = now
+
+    // Drawn synchronously, before the caller wipes anything. An await here
+    // would hand the caller time to clear the board and photograph nothing.
+    const mine = snapshotOwnInk()
+    if (!mine) return
+
+    void (async () => {
+      try {
+        const { flattenToWhite, hasInk } = await import('../../lib/meetingOcr')
+        const flat = flattenToWhite(mine, 1100)
+        if (!flat || !hasInk(flat)) return
+        let image = ''
+        try { image = flat.toDataURL('image/png') } catch { return }
+        if (image) onGuardText('whiteboard', '', { ocr: true, image })
+      } catch { /* the guard must never break the board */ }
+    })()
+  }
+
+  /**
+   * The board as THIS person drew it, on white, and nothing else.
+   *
+   * The board is shared, so a snapshot of the whole canvas carries everyone's
+   * ink. Send that and a tutor who draws after a student wrote a number is
+   * reported for the student's number - a suspension for something they did
+   * not write. Stroke ids are prefixed with the author's identity, so only
+   * this person's strokes are drawn here and the evidence matches the accused.
+   */
+  function snapshotOwnInk() {
+    const canvas = canvasRef.current
+    if (!canvas || !canvas.width || !canvas.height) return null
+    const c = document.createElement('canvas')
+    c.width = canvas.width
+    c.height = canvas.height
+    const ctx = c.getContext('2d')
+    if (!ctx) return null
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(0, 0, c.width, c.height)
+    // The same prefix nextStrokeId() writes, fallback included.
+    const mine = `${room?.localParticipant?.identity || 'me'}-`
+    strokesRef.current
+      .filter((st) => String(st?.id || '').startsWith(mine))
+      .forEach((st) => drawStroke(ctx, st))
+    if (currentRef.current) drawStroke(ctx, currentRef.current)
+    return c
+  }
   // Let the panel header say something true about the viewer's rights.
   useEffect(() => { onCanDrawChange?.(canDraw) }, [canDraw, onCanDrawChange])
   const [textPos,   setTextPos]   = useState(null)
@@ -224,7 +336,17 @@ export default function MeetingWhiteboard({ isAdmin, roomName, meetingTitle, par
         img.crossOrigin = 'anonymous'
         // Mark it pending so a redraw storm cannot queue a hundred loads.
         imgCache.current.set(s.url, null)
-        img.onload = () => { imgCache.current.set(s.url, img); redraw() }
+        img.onload = () => {
+          imgCache.current.set(s.url, img)
+          // The guard's snapshot is taken from the strokes, and until this
+          // moment this one drew nothing. The board was marked dirty when the
+          // picture was ADDED, but the first pass after that ran against an
+          // empty frame and cleared the flag - so a photograph of a phone
+          // number was never actually read. Mark it again now there is
+          // something to see.
+          boardDirtyRef.current = true
+          redraw()
+        }
         img.onerror = () => { imgCache.current.set(s.url, false) }
         img.src = s.url
         return
@@ -287,6 +409,14 @@ export default function MeetingWhiteboard({ isAdmin, roomName, meetingTitle, par
   // One finished stroke — appended by every receiver, never replacing anything.
   const broadcastStroke = useCallback((stroke) => {
     if (!canDraw) return
+    // Mark the board for the next OCR pass. This has to live HERE and not in
+    // the individual tools: it was set only by addText, so a pen stroke never
+    // marked the board dirty and the guard's OCR never ran on handwriting at
+    // all — the one case it exists for. Every locally drawn stroke goes
+    // through this function; strokes arriving from other people do not, which
+    // is right, because the person who drew it is the one whose browser reads
+    // it back.
+    boardDirtyRef.current = true
     send({ type: WB_STROKE, stroke })
   }, [send, canDraw])
 
@@ -661,6 +791,8 @@ export default function MeetingWhiteboard({ isAdmin, roomName, meetingTitle, par
 
   const onDown = (e) => {
     if (!canDraw) return
+    // Rubbing out is how a drip feed hides. Read the board before it starts.
+    if (tool === 'eraser') captureBeforeErase()
     if (tool === 'select') {
       const pt = getXY(e)
       const hit = hitImage(pt.x, pt.y)
@@ -719,6 +851,10 @@ export default function MeetingWhiteboard({ isAdmin, roomName, meetingTitle, par
     if (!textInput.trim() || !textPos) return
     pushHistory()
     const stroke = { tool: 'text', color, size, pts: [textPos], text: textInput, id: nextStrokeId() }
+    // Only the text tool can be read. Digits drawn with the pen are strokes,
+    // not characters, and catching those would need OCR on the canvas.
+    onGuardText?.('whiteboard', textInput)
+    boardDirtyRef.current = true
     strokesRef.current.push(stroke)
     setTextInput('')
     setTextPos(null)
@@ -730,6 +866,7 @@ export default function MeetingWhiteboard({ isAdmin, roomName, meetingTitle, par
   // a student undoing would pop the host's last stroke on everyone's screen.
   const clearBoard = () => {
     if (!isAdmin) return
+    captureBeforeErase()
     pushHistory()
     strokesRef.current = []
     currentRef.current = null
@@ -743,6 +880,8 @@ export default function MeetingWhiteboard({ isAdmin, roomName, meetingTitle, par
   // to tell the room, and their screen would drift out of step with everyone.
   const stepHistory = useCallback((back) => {
     if (!isAdmin) return
+    // Undo removes ink just as surely as the eraser does.
+    if (back) captureBeforeErase()
     const from = back ? undoStack.current : redoStack.current
     const to   = back ? redoStack.current : undoStack.current
     if (!from.length) return
@@ -1349,6 +1488,7 @@ export default function MeetingWhiteboard({ isAdmin, roomName, meetingTitle, par
       <div className="flex-1 relative overflow-hidden">
         <canvas
           ref={canvasRef}
+          data-log="whiteboard canvas"
           className={`absolute inset-0 ${!canDraw ? 'cursor-default'
             : tool === 'select' ? 'cursor-default'
             : tool === 'eraser' ? 'st-erase-cursor' : 'st-draw-cursor'}`}

@@ -7,6 +7,7 @@ import { connectDB } from '../../../../lib/db'
 import Course from '../../../../lib/models/Course'
 import MeetingGuest from '../../../../lib/models/MeetingGuest'
 import { meetingState, meetingRoom } from '../../../../lib/meetingStatus'
+import { scanText, verdictFor } from '../../../../lib/contactGuard'
 
 // Guest (no account) access to a class, gated by a waiting room.
 //
@@ -55,6 +56,19 @@ export async function POST(request) {
     const name = String(body?.name || '').trim().slice(0, 60)
     if (!room || !name) {
       return NextResponse.json({ error: 'Please enter your name.' }, { status: 400 })
+    }
+
+    // A guest's name is sixty characters of free text that everyone in the
+    // room sees, which makes it a perfectly good place to put a phone number -
+    // and guests have no account to suspend, so the only moment to stop it is
+    // here, before the token is issued. Refused rather than recorded: nobody
+    // has joined yet, so there is nothing to undo.
+    const nameScan = scanText(name)
+    if (!nameScan.clean && verdictFor(nameScan) !== 'log') {
+      return NextResponse.json(
+        { error: 'Please join with your name only - contact details are not allowed in a class.' },
+        { status: 400 },
+      )
     }
 
     await connectDB()
