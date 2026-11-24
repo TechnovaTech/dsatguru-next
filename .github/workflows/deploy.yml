@@ -31,10 +31,27 @@ jobs:
             git fetch origin newdsat
             git reset --hard origin/newdsat
             npm install --no-audit --no-fund
-            # Clean the build cache so newly-added routes/pages (esp. under dynamic
-            # [id] segments) always register — incremental builds can silently miss them.
-            rm -rf .next
-            npm run build
+            # Build fresh (incremental builds can silently miss new routes under
+            # dynamic [id] segments), but KEEP the last good build aside: when a
+            # build fails, the old .next comes back and pm2 is not restarted, so
+            # the site stays on the previous version. Before this, a failed build
+            # left .next half-written and every page served without its CSS/JS
+            # chunks (the site went down this way on 24 Nov).
+            rm -rf .next-old
+            if [ -d .next ]; then mv .next .next-old; fi
+            # --max-old-space-size: plain builds get OOM-killed on this
+            #   memory-tight VPS (13 pm2 apps).
+            # --dns-result-order=ipv4first: next/font fetches Google Fonts at
+            #   build time; on this box that fetch intermittently fails over
+            #   IPv6 and one failed font fails the whole build.
+            if NODE_OPTIONS="--max-old-space-size=2048 --dns-result-order=ipv4first" npm run build; then
+              rm -rf .next-old
+            else
+              echo "Build failed — restoring the previous build"
+              rm -rf .next
+              if [ -d .next-old ]; then mv .next-old .next; fi
+              exit 1
+            fi
             pm2 restart dsatguru-next
             pm2 save
             echo "✅ Deploy complete"
