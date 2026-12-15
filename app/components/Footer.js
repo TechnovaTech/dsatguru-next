@@ -16,6 +16,21 @@ const SOCIAL_LINKS = [
   { label: 'DSAT Guru on Pinterest', href: 'https://www.pinterest.com/DsatGuru_/', icon: FaPinterestP },
 ]
 
+// Study and course pages, linked from every page. The header menu only adds its
+// links to the page once it is opened, so search engines do not see them there.
+const STUDY_LINKS = [
+  { label: 'What is the DSAT?', href: '/blog/what-is-the-dsat' },
+  { label: 'SAT Study Guide', href: '/sat-study-guide' },
+  { label: 'SAT Math', href: '/sat-math' },
+  { label: 'SAT Reading & Writing', href: '/sat-reading-writing' },
+  { label: 'Free Diagnostic Test', href: '/free-sat-diagnostic-test' },
+  { label: 'Free Practice Test', href: '/free-sat-practice-test' },
+  { label: 'Free Mock Test', href: '/free-sat-mock-test' },
+  { label: 'Live Bootcamp', href: '/sat-bootcamp-courses' },
+  { label: 'Live Prep Course', href: '/sat-live-prep-course' },
+  { label: '1-on-1 Tutoring', href: '/sat-individual-tutoring' },
+]
+
 export default function Footer() {
   const { courses } = useCourses()
 
@@ -125,6 +140,19 @@ export default function Footer() {
             </div>
           ))}
         </div>
+
+        <nav aria-label="Digital SAT study pages" className="mt-12 border-t border-line pt-8">
+          <h2 className="font-code text-[12px] uppercase tracking-[0.14em] text-muted">Digital SAT prep</h2>
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            {STUDY_LINKS.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="inline-flex min-h-6 items-center py-0.5 text-[14.5px] text-ink-2 transition-colors hover:text-brand">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </Container>
 
       <div className="border-t border-line">
