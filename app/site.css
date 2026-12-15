@@ -344,10 +344,11 @@ html.site-page body {
    (white type lands on the white page) or too tall (the dark area runs into the
    next section). As a background on the section it is always exactly as tall as
    the copy. The gradient is the dark wash, applied in the same declaration.
-   Same file as the desktop layer, so it comes from cache. */
+   The photo goes through the Next.js image optimizer (about 30 KB of WebP at
+   the source's full width); the raw PNG is 1.5 MB, too heavy for phones. */
 @media (max-width: 1023px) {
   .site .hero-photo {
-    background-image: linear-gradient(#0b1020b5, #0b1020b5), url('/hero-bg.png');
+    background-image: linear-gradient(#0b1020b5, #0b1020b5), url('/_next/image?url=%2Fhero-bg.png&w=1920&q=75');
     background-size: cover, cover;
     background-position: center, right center;
     background-repeat: no-repeat, no-repeat;
