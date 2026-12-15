@@ -59,10 +59,15 @@ const ORG_JSON_LD = {
   ],
 }
 
+// The homepage title targets the searches we actually appear for ("dsat", "dsat
+// prep") — Search Console, 28 days to 2026-12-13: "dsat" 1,403 impressions, 0 clicks.
+const HOME_TITLE = 'DSAT Prep Online: Digital SAT Classes & Free Demo Test'
+const HOME_DESCRIPTION =
+  'DSAT prep from DSATGURU: live Digital SAT classes, 1-on-1 tutoring, 4,000+ practice questions and a free demo test with instant scoring.'
+
 export const metadata = {
-  title: 'Best SAT Preparation Online | Digital SAT Exam Prep',
-  description:
-    'Get comprehensive SAT exam preparation with online SAT classes, top-rated SAT review courses, and powerful study tools designed to boost your score.',
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
   metadataBase: new URL(BASE_URL),
   robots: {
     index: true,
@@ -73,17 +78,15 @@ export const metadata = {
     type: 'website',
     siteName: 'DSATGURU',
     url: BASE_URL,
-    title: 'Best SAT Preparation Online | Digital SAT Exam Prep',
-    description:
-      'Online Digital SAT prep: live classes, one-on-one tutoring, 4,000+ practice questions and a free demo test.',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: [{ url: '/logo-dsg.png', alt: 'DSATGURU - Score higher, dream bigger' }],
   },
   twitter: {
     card: 'summary',
     site: '@DsatGuru_',
-    title: 'Best SAT Preparation Online | Digital SAT Exam Prep',
-    description:
-      'Online Digital SAT prep: live classes, one-on-one tutoring, 4,000+ practice questions and a free demo test.',
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     images: ['/logo-dsg.png'],
   },
   verification: {
