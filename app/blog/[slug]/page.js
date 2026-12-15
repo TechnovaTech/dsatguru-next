@@ -46,15 +46,6 @@ export default function BlogDetailPage() {
       }
       metaDesc.content = post.metaDescription || ''
     }
-    let metaRobots = document.querySelector('meta[name="robots"]')
-    if (!metaRobots) {
-      metaRobots = document.createElement('meta')
-      metaRobots.name = 'robots'
-      metaRobots.content = 'noindex, nofollow'
-      document.head.appendChild(metaRobots)
-    } else {
-      metaRobots.content = 'noindex, nofollow'
-    }
   }, [post])
 
   if (!post) {

@@ -13,13 +13,70 @@ import SecurityGuard from './components/SecurityGuard'
 // wrappers, which were already loading it.
 const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-inter', display: 'swap' })
 
-const BASE_URL = 'https://www.dsatguru.com'
+// The live server 301-redirects www.dsatguru.com -> dsatguru.com, so the apex
+// domain is the canonical host. Canonicals, sitemap and robots.txt must all use
+// the same host or Google gets conflicting signals and may skip indexing.
+const BASE_URL = 'https://dsatguru.com'
+
+const ORG_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': ['EducationalOrganization', 'Organization'],
+      '@id': `${BASE_URL}/#organization`,
+      name: 'DSATGURU',
+      alternateName: 'DSAT Guru',
+      url: BASE_URL,
+      logo: `${BASE_URL}/logo-dsg.png`,
+      slogan: 'Score higher, dream bigger!',
+      description:
+        'DSATGURU offers online Digital SAT preparation: live classes, one-on-one tutoring, a 4,000+ question practice bank, and free full-length practice tests.',
+      telephone: '+1-329-239-8577',
+      contactPoint: {
+        '@type': 'ContactPoint',
+        telephone: '+1-329-239-8577',
+        contactType: 'customer support',
+        availableLanguage: 'English',
+      },
+      knowsAbout: ['Digital SAT', 'SAT Math', 'SAT Reading and Writing', 'SAT tutoring', 'SAT practice tests'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${BASE_URL}/#website`,
+      url: BASE_URL,
+      name: 'DSATGURU',
+      inLanguage: 'en',
+      publisher: { '@id': `${BASE_URL}/#organization` },
+    },
+  ],
+}
 
 export const metadata = {
   title: 'Best SAT Preparation Online | Digital SAT Exam Prep',
   description:
     'Get comprehensive SAT exam preparation with online SAT classes, top-rated SAT review courses, and powerful study tools designed to boost your score.',
   metadataBase: new URL(BASE_URL),
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+  },
+  openGraph: {
+    type: 'website',
+    siteName: 'DSATGURU',
+    url: BASE_URL,
+    title: 'Best SAT Preparation Online | Digital SAT Exam Prep',
+    description:
+      'Online Digital SAT prep: live classes, one-on-one tutoring, 4,000+ practice questions and a free demo test.',
+    images: [{ url: '/logo-dsg.png', alt: 'DSATGURU - Score higher, dream bigger' }],
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Best SAT Preparation Online | Digital SAT Exam Prep',
+    description:
+      'Online Digital SAT prep: live classes, one-on-one tutoring, 4,000+ practice questions and a free demo test.',
+    images: ['/logo-dsg.png'],
+  },
   verification: {
     google: 'oiH_6dKW-lPMKtoR8WH7sQDkqZ-_3Oe6uy7BxLZdhWA',
   },
@@ -39,6 +96,10 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSON_LD) }}
+        />
       </head>
       <body className={`font-[Poppins] ${inter.variable}`}>
         <Script

@@ -16,4 +16,4 @@ Disallow: /reports
 Disallow: /uploads
 Allow: /
 
-Sitemap: https://www.dsatguru.com/sitemap.xml
+Sitemap: https://dsatguru.com/sitemap.xml
