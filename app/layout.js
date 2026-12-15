@@ -102,6 +102,27 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className={`font-[Poppins] ${inter.variable}`}>
+        {/* Google Tag Manager (container GTM-NZPM3NBW, account DSATGURU).
+            The GA4 tag below (G-2S6R8YEWQM) is still loaded directly: do NOT add a
+            GA4 config tag for the same measurement ID inside GTM or pageviews will
+            be counted twice. Use GTM for new tags (ads, conversions, verification). */}
+        <Script id="gtm-init" strategy="afterInteractive">
+          {`
+            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+            })(window,document,'script','dataLayer','GTM-NZPM3NBW');
+          `}
+        </Script>
+        <noscript>
+          <iframe
+            src="https://www.googletagmanager.com/ns.html?id=GTM-NZPM3NBW"
+            height="0"
+            width="0"
+            style={{ display: 'none', visibility: 'hidden' }}
+          />
+        </noscript>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-2S6R8YEWQM"
           strategy="afterInteractive"
