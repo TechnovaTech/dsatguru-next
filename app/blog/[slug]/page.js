@@ -5,13 +5,23 @@ import { useParams } from 'next/navigation'
 import { getPostBySlug } from '../data'
 import { FiArrowLeft, FiArrowRight, FiClock, FiPlus, FiCheck } from 'react-icons/fi'
 import { useEffect, useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
+import { PROGRAM_LINKS } from '../../data/programContent'
+
+// Course and practice pages to suggest under each guide, by post category.
+const RELATED_BY_CATEGORY = {
+  Math: ['sat-math', 'free-sat-practice-test', 'sat-bootcamp-courses'],
+  'Reading & Writing': ['sat-reading-writing', 'free-sat-practice-test', 'sat-live-prep-course'],
+  'Exam Basics': ['free-sat-diagnostic-test', 'sat-study-guide', 'free-sat-mock-test'],
+  'Study Plans': ['sat-study-guide', 'free-sat-diagnostic-test', 'sat-bootcamp-courses'],
+}
+const DEFAULT_RELATED = ['sat-study-guide', 'free-sat-practice-test', 'sat-live-prep-course']
 
 function FaqItem({ q, a, index }) {
   const [open, setOpen] = useState(false)
   return (
     <div className={`overflow-hidden rounded-2xl border transition-colors ${open ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 bg-white'}`}>
-      <button onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
+      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">
         <span className="text-sm font-semibold text-slate-800 md:text-base">
           {index + 1}. {q}
         </span>
@@ -19,13 +29,12 @@ function FaqItem({ q, a, index }) {
           <FiPlus size={16} />
         </span>
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden">
-            <p className="px-5 pb-4 text-sm leading-relaxed text-slate-600">{a}</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* The answer stays in the HTML, so search and answer engines can read it; only its height changes. */}
+      <div aria-hidden={!open} className={`grid transition-[grid-template-rows,opacity] duration-300 ${open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+        <div className="overflow-hidden">
+          <p className="px-5 pb-4 text-sm leading-relaxed text-slate-600">{a}</p>
+        </div>
+      </div>
     </div>
   )
 }
@@ -61,6 +70,10 @@ export default function BlogDetailPage() {
       </section>
     )
   }
+
+  const related = (RELATED_BY_CATEGORY[post.category] || DEFAULT_RELATED)
+    .map((s) => PROGRAM_LINKS.find((p) => p.slug === s))
+    .filter(Boolean)
 
   return (
     <section className="dg w-full bg-white text-slate-900">
@@ -185,6 +198,19 @@ export default function BlogDetailPage() {
             </div>
           )}
         </article>
+
+        {/* Related course and practice pages */}
+        <div className="mt-12">
+          <h2 className="mb-4 text-xl font-extrabold text-slate-900">Keep studying</h2>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {related.map((p) => (
+              <Link key={p.slug} href={p.href} className="rounded-2xl border border-slate-200 bg-white p-5 transition-colors hover:border-indigo-300">
+                <span className="block font-bold text-slate-900">{p.label}</span>
+                <span className="mt-1 block text-sm text-slate-600">{p.blurb}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
 
         {/* End CTA */}
         <div className="mt-12 flex flex-col items-center gap-4 rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 to-blue-50 px-8 py-10 text-center">
