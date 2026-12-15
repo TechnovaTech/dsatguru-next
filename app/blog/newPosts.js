@@ -66,6 +66,18 @@ export const newPosts = [
           'Keep an error log of concept gaps, careless errors and timing problems.',
         ],
       },
+      {
+        heading: 'A worked example: from a diagnostic to a target',
+        body: 'The numbers here are only an illustration. Suppose a diagnostic test gives you 560 in Reading and Writing and 540 in Math, a total of 1100, and the middle 50% range of your colleges is 1250 to 1400. A target of 1300 means finding 200 points. If Math has more room to grow, you might plan for 80 more points in Reading and Writing and 120 in Math, then check your progress with a timed practice test every few weeks and adjust the plan.',
+      },
+      {
+        heading: 'Superscoring and when scores arrive',
+        body: 'Many colleges superscore the SAT, which means they combine your best Reading and Writing score and your best Math score from different test dates. Others look only at your best single sitting, and some are test-optional. Check each college\'s admissions page before you decide how many times to take the test. Scores usually arrive within a couple of weeks, and College Board publishes the release date for each test date.',
+      },
+      {
+        heading: 'Practice scores compared with real scores',
+        body: 'Official practice tests in the Bluebook app are the closest guide to your real score because they use the same adaptive format. Other practice tests are useful for training but may score differently. Do not react to a single result: look at the trend across your last few tests, and note whether you reached the harder second module.',
+      },
     ],
     keyTakeaways: [
       'The total score is 400 to 1600, built from two section scores of 200 to 800.',
@@ -94,6 +106,11 @@ export const newPosts = [
         question: 'What is a good SAT score?',
         answer:
           'It depends on your goals. Check the middle 50% score range published by each college on your list and use that as your target.',
+      },
+      {
+        question: 'How long does it take to get SAT scores?',
+        answer:
+          'Usually within a couple of weeks after the test date. College Board publishes the score release date for each test date.',
       },
       {
         question: 'Why does my practice test score not match the number of questions I got right?',
@@ -159,6 +176,25 @@ export const newPosts = [
           'Practise with the Bluebook practice tests so the interface feels familiar on test day.',
         ],
       },
+      {
+        heading: 'Three worked examples',
+        body: 'Try these yourself in the Desmos graphing calculator.',
+        bullets: [
+          'A system: enter y = 2x + 3 and y = -x + 9. The lines cross at (2, 7), so x = 2 and y = 7.',
+          'A quadratic: enter y = x^2 - 6x + 5. The graph crosses the x-axis at 1 and 5, and the vertex, its lowest point, is (3, -4).',
+          'An unknown constant: enter 3x + ky = 6 and 6x + 8y = 10, then add the slider for k. At k = 4 the two lines are parallel, so the system has no solution.',
+        ],
+      },
+      {
+        heading: 'Settings and typing mistakes to check',
+        body: 'A small input error is an easy way to get a wrong answer from a correct method.',
+        bullets: [
+          'Angles: Desmos starts in radians. For a question in degrees, open the settings (the wrench icon) and switch to degrees.',
+          'Fractions: put the whole numerator and the whole denominator in parentheses, as in (x + 2)/(x - 1).',
+          'Negative numbers: (-3)^2 is 9, but -3^2 is -9.',
+          'Line of best fit: enter the data in a table, then type y1 ~ mx1 + b to get the slope and intercept.',
+        ],
+      },
     ],
     keyTakeaways: [
       'A calculator is allowed on every Digital SAT Math question, and Bluebook includes Desmos.',
@@ -187,6 +223,11 @@ export const newPosts = [
         question: 'How do I practise Desmos for the SAT?',
         answer:
           'Take full practice tests in the Bluebook app, which includes Desmos, and use the free Desmos graphing calculator when you practise problems. After each practice session, note which problems Desmos solved faster than algebra.',
+      },
+      {
+        question: 'Does Desmos use degrees or radians on the SAT?',
+        answer:
+          'Desmos starts in radians. When a question gives angles in degrees, switch to degrees in the calculator settings first.',
       },
       {
         question: 'Can Desmos solve every SAT Math question?',
@@ -263,6 +304,23 @@ export const newPosts = [
         heading: 'Pronouns, verb tense and modifiers',
         body: 'Pronouns must agree with the noun they replace in number, so a singular noun takes a singular pronoun. Keep verb tense consistent with the time frame of the passage. A modifier must be placed next to the word it describes, so check that an opening phrase describes the subject that follows the comma.',
       },
+      {
+        heading: 'Dashes, apostrophes and transition words',
+        body: 'Three smaller rules appear often enough to learn on their own.',
+        bullets: [
+          'Dashes: a pair of dashes can set off extra information, and a single dash can introduce an explanation after a complete sentence.',
+          'Apostrophes: its, their and whose show possession without an apostrophe. It\'s, they\'re and who\'s are short forms of two words.',
+          'Transitions such as however and therefore do not join sentences by themselves. Write: "The test was long; however, she stayed focused."',
+        ],
+      },
+      {
+        heading: 'Two practice questions',
+        body: 'Work these out before you read the answers.',
+        bullets: [
+          'Question 1: "The researchers collected samples for two years ___ they then analyzed the data." Choose a comma, a semicolon or no punctuation. Answer: the semicolon. Both sides are complete sentences, so a comma alone makes a comma splice and no punctuation makes a run-on.',
+          'Question 2: "The collection of rare maps ___ displayed in the library." Choose is, are or were. Answer: is. The subject is collection, which is singular; maps belongs to the phrase "of rare maps".',
+        ],
+      },
     ],
     keyTakeaways: [
       'Decide first whether each side of a punctuation mark is an independent clause.',
@@ -291,6 +349,11 @@ export const newPosts = [
         question: 'What is the difference between a colon and a semicolon?',
         answer:
           'A semicolon joins two complete sentences. A colon comes after a complete sentence and introduces an explanation, a list or an example.',
+      },
+      {
+        question: 'Can a dash be the right answer on the SAT?',
+        answer:
+          'Yes. A pair of dashes can set off extra information, and a single dash can introduce an explanation after a complete sentence. If extra information opens with a dash, it must close with a dash, not a comma.',
       },
       {
         question: 'How can I improve my SAT grammar score quickly?',
@@ -381,6 +444,24 @@ export const newPosts = [
         heading: 'If something goes wrong',
         body: 'Stay calm and tell your proctor right away. Bluebook saves your answers as you go, so a brief technical problem should not erase your work. Ask the proctor what to do rather than trying to fix it yourself.',
       },
+      {
+        heading: 'Arrival and check-in',
+        body: 'For weekend SAT dates, College Board\'s usual instruction is to arrive by 7:45 a.m. Test center doors close at 8:00 a.m., and students who arrive later are not admitted. School-day testing follows your school\'s schedule. Check your admission ticket for your test center and time, and have your photo ID and ticket ready at check-in.',
+      },
+      {
+        heading: 'What to leave at home',
+        body: 'Using a prohibited device, or having one make a noise, can get you dismissed and your scores cancelled.',
+        bullets: [
+          'Smartwatches and fitness trackers',
+          'Headphones and earbuds',
+          'Notes, books and study guides',
+          'Any extra electronic device. Phones must be switched off and put away.',
+        ],
+      },
+      {
+        heading: 'If you do not have a suitable device',
+        body: 'College Board can lend a device to students who need one, but you have to ask well before test day, so check the deadline when you register. Scratch paper is provided at the test center; bring a pencil or pen for working.',
+      },
     ],
     keyTakeaways: [
       'Install Bluebook, complete the device checks and take a practice test in the app before test day.',
@@ -409,6 +490,11 @@ export const newPosts = [
         question: 'What happens if my device has a problem during the test?',
         answer:
           'Tell your proctor immediately. Bluebook saves your answers as you go, so a short interruption should not erase your work.',
+      },
+      {
+        question: 'What time should I arrive for the SAT?',
+        answer:
+          'For weekend test dates, arrive by 7:45 a.m. because doors close at 8:00 a.m. Your admission ticket shows your test center and time.',
       },
       {
         question: 'Should I take a practice test the day before the SAT?',

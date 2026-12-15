@@ -25,7 +25,7 @@ const ORG_JSON_LD = {
       name: 'DSATGURU',
       alternateName: 'DSAT Guru',
       url: BASE_URL,
-      logo: `${BASE_URL}/logo-dsg.png`,
+      logo: `${BASE_URL}/logo-dsg-square.png`,
       slogan: 'Score higher, dream bigger!',
       description:
         'DSATGURU offers online Digital SAT preparation: live classes, one-on-one tutoring, a 4,000+ question practice bank, and free full-length practice tests.',
