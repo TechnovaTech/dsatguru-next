@@ -1,3 +1,5 @@
+import ProgramJsonLd from '../components/ProgramJsonLd'
+
 export const metadata = {
   title: 'Free SAT Mock Test Online | Real Exam Simulation',
   description:
@@ -6,5 +8,10 @@ export const metadata = {
 }
 
 export default function FreeSatMockTestLayout({ children }) {
-  return children
+  return (
+    <>
+      <ProgramJsonLd slug="free-sat-mock-test" />
+      {children}
+    </>
+  )
 }

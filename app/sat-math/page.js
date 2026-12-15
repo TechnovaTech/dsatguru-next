@@ -2,6 +2,7 @@
 import ProgramPageTemplate from '../components/ProgramPageTemplate'
 
 const program = {
+  slug: 'sat-math',
   examKey: 'dsat',
   examLabel: 'Digital SAT',
   title: 'Digital SAT Math Section',
@@ -11,7 +12,7 @@ const program = {
   overview: 'Focused prep for the Math section, including algebra, advanced math, problem solving, and data analysis using exam-style questions.',
   keyPoints: [
     'Comprehensive coverage of all math domains',
-    'Calculator and no-calculator strategies',
+    'Desmos graphing calculator strategies, since a calculator is allowed on every question',
     'Step-by-step solutions for every practice problem',
   ],
 }

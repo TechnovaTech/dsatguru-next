@@ -1,3 +1,5 @@
+import ProgramJsonLd from '../components/ProgramJsonLd'
+
 export const metadata = {
   title: 'SAT Math Prep | Practice Questions & Review',
   description:
@@ -6,5 +8,10 @@ export const metadata = {
 }
 
 export default function SatMathLayout({ children }) {
-  return children
+  return (
+    <>
+      <ProgramJsonLd slug="sat-math" />
+      {children}
+    </>
+  )
 }

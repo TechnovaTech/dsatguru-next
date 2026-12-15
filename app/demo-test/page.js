@@ -5,8 +5,11 @@ import { motion } from 'framer-motion'
 import axios from 'axios'
 import { FiZap, FiArrowRight, FiMail, FiUser, FiPhone, FiClock, FiBookOpen, FiCheckCircle, FiLoader } from 'react-icons/fi'
 import { HiSparkles } from 'react-icons/hi'
+import Link from 'next/link'
+import { programContent, CONTACT_PHONE } from '../data/programContent'
 
 export default function DemoTestLanding() {
+  const content = programContent['demo-test']
   const router = useRouter()
   const [info, setInfo] = useState(null)
   const [form, setForm] = useState({ name: '', email: '', phone: '' })
@@ -125,6 +128,51 @@ export default function DemoTestLanding() {
             </div>
           </motion.div>
         </div>
+
+        {/* Indexable explanation of the demo test + FAQ (plain elements, in the server HTML) */}
+        {content && (
+          <div className="mt-16 space-y-8">
+            <section className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 shadow-sm">
+              <h2 className="text-2xl font-bold text-gray-900 mb-3">About the free DSAT demo test</h2>
+              {content.intro.map((para, i) => (
+                <p key={i} className="text-gray-600 leading-relaxed max-w-3xl">{para}</p>
+              ))}
+            </section>
+
+            {content.sections.map((s, i) => (
+              <section key={i} className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 shadow-sm">
+                <h2 className="text-xl font-bold text-gray-900 mb-3">{s.heading}</h2>
+                {s.body && <p className="text-gray-600 leading-relaxed max-w-3xl">{s.body}</p>}
+                {s.bullets && (
+                  <ul className="mt-4 space-y-2 text-gray-600 text-sm max-w-3xl">
+                    {s.bullets.map((b, j) => (
+                      <li key={j} className="flex items-start gap-2"><FiCheckCircle className="text-blue-600 flex-shrink-0 mt-0.5" /> <span>{b}</span></li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            ))}
+
+            <section aria-labelledby="demo-faq-heading" className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 shadow-sm">
+              <h2 id="demo-faq-heading" className="text-xl font-bold text-gray-900 mb-4">Free DSAT demo test: frequently asked questions</h2>
+              <div className="space-y-3">
+                {content.faqs.map((f, i) => (
+                  <details key={i} className="group rounded-xl border border-gray-200 px-4 py-3">
+                    <summary className="cursor-pointer font-semibold text-gray-800 text-sm md:text-base">{f.question}</summary>
+                    <p className="mt-2 text-sm text-gray-600 leading-relaxed">{f.answer}</p>
+                  </details>
+                ))}
+              </div>
+              <p className="mt-5 text-sm text-gray-600">
+                Want help choosing a program? Call or WhatsApp {CONTACT_PHONE}, or{' '}
+                <Link href="/contact" className="font-semibold text-blue-600 hover:text-blue-700">contact an advisor</Link>. You can also explore the{' '}
+                <Link href="/sat-study-guide" className="font-semibold text-blue-600 hover:text-blue-700">SAT study guide</Link>,{' '}
+                <Link href="/sat-math" className="font-semibold text-blue-600 hover:text-blue-700">SAT Math</Link> and{' '}
+                <Link href="/sat-reading-writing" className="font-semibold text-blue-600 hover:text-blue-700">SAT Reading &amp; Writing</Link> pages.
+              </p>
+            </section>
+          </div>
+        )}
       </div>
     </div>
   )

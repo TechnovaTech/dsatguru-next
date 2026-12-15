@@ -2,6 +2,7 @@
 import ProgramPageTemplate from '../components/ProgramPageTemplate'
 
 const program = {
+  slug: 'sat-reading-writing',
   examKey: 'dsat',
   examLabel: 'Digital SAT',
   title: 'Digital SAT Reading and Writing Section',

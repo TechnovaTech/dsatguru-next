@@ -5,11 +5,17 @@ import Link from 'next/link'
 import {
   FaChalkboardTeacher, FaCertificate, FaBookOpen, FaClock, FaRegCalendarCheck, FaChartLine,
 } from 'react-icons/fa'
-import { FiCheck, FiArrowRight, FiStar } from 'react-icons/fi'
+import { FiCheck, FiArrowRight, FiStar, FiPlus } from 'react-icons/fi'
+import { programContent, PROGRAM_LINKS, CONTACT_PHONE } from '../data/programContent'
 
 // <title> / meta description for each program page are server-rendered by that
 // route's layout.js (exported `metadata`), so nothing is patched into <head> here.
+// Page-specific copy (intro, sections, FAQs) comes from ../data/programContent.js,
+// keyed by `program.slug`; the FAQ JSON-LD is rendered by that route's layout.
 export default function ProgramPageTemplate({ program }) {
+  const content = programContent[program.slug]
+  const related = PROGRAM_LINKS.filter((l) => l.slug !== program.slug)
+
   const features = [
     {
       icon: <FaChalkboardTeacher size={24} />,
@@ -131,11 +137,17 @@ export default function ProgramPageTemplate({ program }) {
           <h2 className="mt-4 text-2xl font-extrabold text-slate-900 md:text-3xl">
             {program.title} <span className="dg-gradient-text">Overview</span>
           </h2>
-          <p className="mt-4 max-w-3xl leading-relaxed text-slate-600">
-            {program.title} is designed to give you a clear, step-by-step path from where you are today to your target
-            score. You will know exactly what to study, how to practise, and how to measure your improvement over time
-            for this specific program.
-          </p>
+          {content ? (
+            content.intro.map((para, i) => (
+              <p key={i} className="mt-4 max-w-3xl leading-relaxed text-slate-600">{para}</p>
+            ))
+          ) : (
+            <p className="mt-4 max-w-3xl leading-relaxed text-slate-600">
+              {program.title} is designed to give you a clear, step-by-step path from where you are today to your target
+              score. You will know exactly what to study, how to practise, and how to measure your improvement over time
+              for this specific program.
+            </p>
+          )}
         </motion.div>
 
         {/* Feature cards */}
@@ -203,22 +215,72 @@ export default function ProgramPageTemplate({ program }) {
           ))}
         </div>
 
-        {/* Designed for */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6 }}
-          className="rounded-3xl border border-slate-100 bg-slate-50 p-8 text-center"
-        >
-          <h3 className="text-xl font-bold text-slate-900">
-            Designed for Ambitious {program.examLabel} Students
-          </h3>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-slate-600 md:text-base">
-            Students who commit to {program.title} report feeling more confident, more prepared, and more in control of
-            their scores on test day.
+        {/* Page-specific sections (plain elements: the text is in the server HTML) */}
+        {content?.sections?.map((s, i) => (
+          <section key={i} className="rounded-3xl border border-slate-100 bg-white p-8 shadow-sm">
+            <h2 className="text-2xl font-extrabold text-slate-900">{s.heading}</h2>
+            {s.body && <p className="mt-3 max-w-3xl leading-relaxed text-slate-600">{s.body}</p>}
+            {s.bullets && (
+              <ul className="mt-5 grid max-w-3xl gap-3">
+                {s.bullets.map((b, j) => (
+                  <li key={j} className="flex items-start gap-3 text-sm leading-relaxed text-slate-700">
+                    <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                      <FiCheck size={12} />
+                    </span>
+                    <span>{b}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))}
+
+        {/* FAQ - native <details>, so every answer is in the HTML for crawlers */}
+        {content?.faqs?.length > 0 && (
+          <section aria-labelledby="faq-heading" className="rounded-3xl border border-slate-100 bg-slate-50 p-8">
+            <h2 id="faq-heading" className="text-2xl font-extrabold text-slate-900">
+              {program.title}: frequently asked questions
+            </h2>
+            <div className="mt-6 grid gap-3">
+              {content.faqs.map((f, i) => (
+                <details key={i} className="group rounded-2xl border border-slate-200 bg-white px-5 py-4">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-800 md:text-base">
+                    <span>{f.question}</span>
+                    <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600 transition-transform group-open:rotate-45">
+                      <FiPlus size={16} />
+                    </span>
+                  </summary>
+                  <p className="mt-3 text-sm leading-relaxed text-slate-600">{f.answer}</p>
+                </details>
+              ))}
+            </div>
+            <p className="mt-6 text-sm text-slate-600">
+              Still have a question? Call or WhatsApp us on {CONTACT_PHONE}, or{' '}
+              <Link href="/contact" className="font-semibold text-indigo-600 hover:text-indigo-700">contact an advisor</Link>.
+            </p>
+          </section>
+        )}
+
+        {/* Related programs: internal links between the program pages */}
+        <section aria-labelledby="related-heading">
+          <h2 id="related-heading" className="text-2xl font-extrabold text-slate-900">Explore more Digital SAT prep</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {related.map((l) => (
+              <Link
+                key={l.slug}
+                href={l.href}
+                className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg"
+              >
+                <h3 className="font-bold text-slate-900">{l.label}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-slate-600">{l.blurb}</p>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-4 text-sm text-slate-600">
+            You can also read the <Link href="/blog" className="font-semibold text-indigo-600 hover:text-indigo-700">DSATGURU blog</Link> for study plans and strategies, or take the{' '}
+            <Link href="/demo-test" className="font-semibold text-indigo-600 hover:text-indigo-700">free demo test</Link>.
           </p>
-        </motion.div>
+        </section>
 
         {/* CTA */}
         <motion.div
@@ -232,7 +294,7 @@ export default function ProgramPageTemplate({ program }) {
           <div className="pointer-events-none absolute -right-10 bottom-0 h-48 w-48 rounded-full bg-blue-300/20 blur-2xl" />
           <h3 className="relative text-2xl font-extrabold md:text-3xl">Ready to Plan Your {program.title}?</h3>
           <p className="relative mx-auto mt-3 max-w-2xl text-sm text-white/90 md:text-base">
-            Take the next step, or explore other DSAT and PSAT options from the menu. Our team is happy to help you build
+            Take the next step, or explore other Digital SAT options from the menu. Our team is happy to help you build
             the right plan for your goals.
           </p>
           <div className="relative mt-7 flex flex-wrap items-center justify-center gap-4">

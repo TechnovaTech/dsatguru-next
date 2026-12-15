@@ -1,3 +1,5 @@
+import ProgramJsonLd from '../components/ProgramJsonLd'
+
 export const metadata = {
   title: 'Free DSAT Demo Test — DSATGuru',
   description: 'Take a free DSAT demo test online. Experience the real Digital SAT exam interface with Math and Reading & Writing modules, instant scoring, and detailed explanations.',
@@ -38,6 +40,7 @@ export default function DemoTestLayout({ children }) {
           })
         }}
       />
+      <ProgramJsonLd slug="demo-test" />
       {children}
     </>
   )

@@ -2,6 +2,7 @@
 import ProgramPageTemplate from '../components/ProgramPageTemplate'
 
 const program = {
+  slug: 'free-sat-diagnostic-test',
   examKey: 'dsat',
   examLabel: 'Digital SAT',
   title: 'Free Digital SAT Diagnostic Test',

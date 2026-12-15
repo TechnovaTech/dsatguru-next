@@ -1,3 +1,5 @@
+import ProgramJsonLd from '../components/ProgramJsonLd'
+
 export const metadata = {
   title: 'SAT Boot Camp | Summer SAT Prep Course',
   description:
@@ -22,6 +24,7 @@ export default function SatBootcampCoursesLayout({ children }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(COURSE_JSON_LD) }} />
+      <ProgramJsonLd slug="sat-bootcamp-courses" />
       {children}
     </>
   )

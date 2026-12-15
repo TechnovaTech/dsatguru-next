@@ -1,3 +1,5 @@
+import ProgramJsonLd from '../components/ProgramJsonLd'
+
 export const metadata = {
   title: 'Free SAT Practice Test Online | Digital SAT Tests',
   description:
@@ -6,5 +8,10 @@ export const metadata = {
 }
 
 export default function FreeSatPracticeTestLayout({ children }) {
-  return children
+  return (
+    <>
+      <ProgramJsonLd slug="free-sat-practice-test" />
+      {children}
+    </>
+  )
 }

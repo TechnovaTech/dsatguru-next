@@ -1,3 +1,5 @@
+import ProgramJsonLd from '../components/ProgramJsonLd'
+
 export const metadata = {
   title: 'SAT Study Guide | Complete Prep Resources',
   description:
@@ -6,5 +8,10 @@ export const metadata = {
 }
 
 export default function SatStudyGuideLayout({ children }) {
-  return children
+  return (
+    <>
+      <ProgramJsonLd slug="sat-study-guide" />
+      {children}
+    </>
+  )
 }

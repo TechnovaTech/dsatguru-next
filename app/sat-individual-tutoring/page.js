@@ -2,6 +2,7 @@
 import ProgramPageTemplate from '../components/ProgramPageTemplate'
 
 const program = {
+  slug: 'sat-individual-tutoring',
   examKey: 'dsat',
   examLabel: 'Digital SAT',
   title: 'Digital SAT Individual Tutoring',
