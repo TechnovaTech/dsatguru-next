@@ -1,17 +1,15 @@
 import './globals.css'
 import './site.css'
 import Script from 'next/script'
-import { Inter } from 'next/font/google'
+import { inter } from './components/fonts'
 import { AuthProvider } from './components/AuthContext'
 import { CourseProvider } from './components/CourseContext'
 import { UIProvider } from './components/ui/UIProvider'
 import AppShell from './components/AppShell'
 import SecurityGuard from './components/SecurityGuard'
 
-// The minimal theme's typeface. Declared at the root so the admin, student and
-// tutor shells can use it too - the public site and IGCSC get it from their own
-// wrappers, which were already loading it.
-const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-inter', display: 'swap' })
+// The minimal theme's typeface (self-hosted, see ./components/fonts.js). Applied at the
+// root so the admin, student and tutor shells can use it too.
 
 // The live server 301-redirects www.dsatguru.com -> dsatguru.com, so the apex
 // domain is the canonical host. Canonicals, sitemap and robots.txt must all use

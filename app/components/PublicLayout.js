@@ -2,19 +2,15 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { MotionConfig } from 'framer-motion'
-import { Inter, Plus_Jakarta_Sans, Playfair_Display } from 'next/font/google'
 import Image from 'next/image'
 import Header from './Header'
 import Footer from './Footer'
 import ScrollReveal from './site/ScrollReveal'
 // Redesign fonts (serif headings, sans body, mono labels) — shared with the IGCSC portal.
 import { siteFontVars } from './siteFonts'
-
-// Fonts of the previous design, still used by the pages that are not redesigned yet.
-const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-jakarta', display: 'swap' })
-// Body copy across the public site.
-const inter = Inter({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-inter', display: 'swap' })
-const playfair = Playfair_Display({ subsets: ['latin'], weight: ['700', '800', '900'], variable: '--font-playfair', display: 'swap' })
+// Self-hosted fonts (see ./fonts.js): jakarta/playfair belong to the previous design that
+// some pages still use, inter is the body copy across the public site.
+import { jakarta, inter, playfair } from './fonts'
 
 // Pages that use the redesign. The other public pages (blog, demo test, the SAT info pages…) keep their previous
 // white page area inside the new header and footer until they are redesigned too.
