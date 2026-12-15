@@ -1,6 +1,5 @@
 'use client'
 import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
 import { LuPlus } from 'react-icons/lu'
 import { Reveal } from './site/motion'
 import { Container, Eyebrow, cn } from './site/ui'
@@ -43,12 +42,34 @@ const faqs = [
   },
 ]
 
+// FAQPage structured data for answer engines. Only the questions that are accurate for
+// today's offering are marked up (the PSAT and AP questions are left out because the
+// site no longer sells PSAT programs). Markup always mirrors the visible text below.
+const SCHEMA_QUESTIONS = [
+  'How do I get started with a SAT preparation course?',
+  'Are the sat live classes recorded?',
+  'Can I switch between different sat preparation course plans?',
+  'How long do I have access to the sat course materials?',
+]
+const FAQ_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs
+    .filter((f) => SCHEMA_QUESTIONS.includes(f.question))
+    .map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: { '@type': 'Answer', text: f.answer },
+    })),
+}
+
 export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState(null)
   const toggle = (index) => setOpenIndex(openIndex === index ? null : index)
 
   return (
     <section className="border-b border-line">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }} />
       <Container className="grid gap-10 py-16 sm:py-24 lg:grid-cols-[1fr_1.6fr] lg:gap-16">
         <Reveal>
           <Eyebrow n="09">FAQ</Eyebrow>
@@ -90,19 +111,19 @@ export default function FAQSection() {
                     <LuPlus className="size-4" />
                   </span>
                 </button>
-                <AnimatePresence initial={false}>
-                  {isOpen ? (
-                    <motion.div
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: 'easeInOut' }}
-                      className="overflow-hidden"
-                    >
-                      <p className="pb-6 pl-9 pr-12 text-[15.5px] leading-relaxed text-muted">{faq.answer}</p>
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
+                {/* The answer is always in the DOM (collapsed with a CSS grid-row transition) so
+                    search engines and AI crawlers can read it; it used to be mounted only when open. */}
+                <div
+                  aria-hidden={!isOpen}
+                  className={cn(
+                    'grid transition-[grid-template-rows,opacity] duration-300 ease-in-out',
+                    isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+                  )}
+                >
+                  <div className="overflow-hidden">
+                    <p className="pb-6 pl-9 pr-12 text-[15.5px] leading-relaxed text-muted">{faq.answer}</p>
+                  </div>
+                </div>
               </div>
             )
           })}

@@ -1,4 +1,8 @@
+import { newPosts } from './newPosts'
+
+// Newest first: the 'Dec 2026' posts live in ./newPosts.js.
 export const blogPosts = [
+  ...newPosts,
   {
     slug: '8-weeks-digital-sat-study-plan',
     title: '8-Week Digital SAT Study Plan for Busy Students',

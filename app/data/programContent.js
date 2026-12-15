@@ -409,6 +409,18 @@ export const programContent = {
         question: 'What if I need more personal attention than a group class gives?',
         answer: 'Our one-on-one tutoring is built around your own strengths, weaknesses and schedule. Many students compare it with the bootcamp before choosing, and an advisor can help you decide.',
       },
+      {
+        question: 'Are the bootcamp classes recorded?',
+        answer: 'Yes. Live classes are recorded and available for review until your access period ends, so you can revisit concepts or make up a session you missed.',
+      },
+      {
+        question: 'How long do I have access to the bootcamp materials?',
+        answer: 'For the SAT Bootcamp, you have access to all course materials, including full-length SAT practice tests and recorded classes, for 3 months from your start date.',
+      },
+      {
+        question: 'Can I switch to a different plan later?',
+        answer: 'Yes. You can upgrade your plan at any time, and the amount you have already paid is credited toward the new plan. Contact our customer support team to arrange the change.',
+      },
     ],
   },
 
@@ -462,6 +474,18 @@ export const programContent = {
       {
         question: 'How do I enrol and what does it cost?',
         answer: 'Contact our advisors by phone or WhatsApp on +1 329-239-8577, or through the contact page, for current batch dates and fees. You can also try the free demo test first.',
+      },
+      {
+        question: 'Are the live classes recorded?',
+        answer: 'Yes. Live classes are recorded and available for review until your access period ends, so you can revisit concepts or make up a session you missed.',
+      },
+      {
+        question: 'How long do I have access to the live prep course materials?',
+        answer: 'For the Live SAT Prep course, you have access to all course materials, including full-length SAT practice tests and recorded classes, for 3 months from your start date. The Ultimate SAT Prep Package includes 4 months of access to the complete platform and all recorded sessions.',
+      },
+      {
+        question: 'Can I upgrade or switch plans later?',
+        answer: 'Yes. You can upgrade your plan at any time, and the amount you have already paid is credited toward the new plan. Contact our customer support team to arrange the change.',
       },
     ],
   },

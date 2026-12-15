@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { motion } from 'framer-motion'
 import axios from 'axios'
-import { FiZap, FiArrowRight, FiMail, FiUser, FiPhone, FiClock, FiBookOpen, FiCheckCircle, FiLoader } from 'react-icons/fi'
+import { FiZap, FiArrowRight, FiMail, FiUser, FiPhone, FiClock, FiBookOpen, FiCheckCircle, FiLoader, FiPlus } from 'react-icons/fi'
 import { HiSparkles } from 'react-icons/hi'
 import Link from 'next/link'
 import { programContent, CONTACT_PHONE } from '../data/programContent'
@@ -157,9 +157,14 @@ export default function DemoTestLanding() {
               <h2 id="demo-faq-heading" className="text-xl font-bold text-gray-900 mb-4">Free DSAT demo test: frequently asked questions</h2>
               <div className="space-y-3">
                 {content.faqs.map((f, i) => (
-                  <details key={i} className="group rounded-xl border border-gray-200 px-4 py-3">
-                    <summary className="cursor-pointer font-semibold text-gray-800 text-sm md:text-base">{f.question}</summary>
-                    <p className="mt-2 text-sm text-gray-600 leading-relaxed">{f.answer}</p>
+                  <details key={i} className="group rounded-xl border border-gray-200 bg-white px-5 py-4">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-gray-800 text-sm md:text-base [&::-webkit-details-marker]:hidden">
+                      <span>{f.question}</span>
+                      <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 transition-transform group-open:rotate-45">
+                        <FiPlus size={16} />
+                      </span>
+                    </summary>
+                    <p className="mt-3 text-sm text-gray-600 leading-relaxed">{f.answer}</p>
                   </details>
                 ))}
               </div>
