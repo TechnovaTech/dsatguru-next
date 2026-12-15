@@ -30,12 +30,22 @@ const ORG_JSON_LD = {
       description:
         'DSATGURU offers online Digital SAT preparation: live classes, one-on-one tutoring, a 4,000+ question practice bank, and free full-length practice tests.',
       telephone: '+1-329-239-8577',
+      email: 'info@dsatguru.com',
       contactPoint: {
         '@type': 'ContactPoint',
         telephone: '+1-329-239-8577',
+        email: 'info@dsatguru.com',
         contactType: 'customer support',
         availableLanguage: 'English',
       },
+      // Official profiles. All four are linked from the Facebook Page "Dsat Guru"
+      // and from the site footer; keep this list and the footer icons in step.
+      sameAs: [
+        'https://www.facebook.com/dsatguru',
+        'https://www.instagram.com/dsatguru_/',
+        'https://x.com/DsatGuru_',
+        'https://www.pinterest.com/DsatGuru_/',
+      ],
       knowsAbout: ['Digital SAT', 'SAT Math', 'SAT Reading and Writing', 'SAT tutoring', 'SAT practice tests'],
     },
     {
@@ -70,6 +80,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary',
+    site: '@DsatGuru_',
     title: 'Best SAT Preparation Online | Digital SAT Exam Prep',
     description:
       'Online Digital SAT prep: live classes, one-on-one tutoring, 4,000+ practice questions and a free demo test.',

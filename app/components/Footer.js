@@ -1,11 +1,20 @@
 'use client'
 import Link from 'next/link'
-import { FaWhatsapp } from 'react-icons/fa'
+import { FaFacebookF, FaInstagram, FaPinterestP, FaWhatsapp } from 'react-icons/fa'
+import { FaXTwitter } from 'react-icons/fa6'
 import { LuMail, LuMapPin, LuPhone } from 'react-icons/lu'
 import { useCourses } from './CourseContext'
 import { Button, Container, Logo } from './site/ui'
 
 const MAPS_URL = 'https://maps.app.goo.gl/1u9TRFga5tZzcW276'
+
+// Official profiles. Keep in step with `sameAs` in app/layout.js (Organization JSON-LD).
+const SOCIAL_LINKS = [
+  { label: 'DSAT Guru on Facebook', href: 'https://www.facebook.com/dsatguru', icon: FaFacebookF },
+  { label: 'DSAT Guru on Instagram', href: 'https://www.instagram.com/dsatguru_/', icon: FaInstagram },
+  { label: 'DSAT Guru on X', href: 'https://x.com/DsatGuru_', icon: FaXTwitter },
+  { label: 'DSAT Guru on Pinterest', href: 'https://www.pinterest.com/DsatGuru_/', icon: FaPinterestP },
+]
 
 export default function Footer() {
   const { courses } = useCourses()
@@ -66,6 +75,22 @@ export default function Footer() {
             <p className="mt-5 max-w-[320px] text-[14.5px] leading-relaxed text-muted">
               Empowering students with cutting-edge test preparation tools and strategies for academic success.
             </p>
+            <ul className="mt-5 flex gap-2.5">
+              {SOCIAL_LINKS.map(({ label, href, icon: Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    aria-label={label}
+                    title={label}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex size-9 items-center justify-center rounded-full border border-line text-ink-2 transition-colors hover:border-brand hover:text-brand"
+                  >
+                    <Icon className="size-4" aria-hidden="true" />
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
           {columns.map((col) => (
             <div key={col.title}>
