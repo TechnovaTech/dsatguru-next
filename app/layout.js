@@ -101,9 +101,11 @@ export default function RootLayout({ children }) {
       </head>
       <body className={`font-[Poppins] ${inter.variable}`}>
         {/* Google Tag Manager (container GTM-NZPM3NBW, account DSATGURU).
-            The GA4 tag below (G-2S6R8YEWQM) is still loaded directly: do NOT add a
-            GA4 config tag for the same measurement ID inside GTM or pageviews will
-            be counted twice. Use GTM for new tags (ads, conversions, verification). */}
+            Google Analytics 4 (property dsatguru.com, G-P6BV8DD5F4) is loaded ONLY
+            through this container (Google tag, Initialization - All Pages). Do NOT
+            paste a gtag.js snippet here as well or pageviews will be counted twice.
+            Add new tags (ads, conversions, verification) inside GTM. The old direct
+            gtag snippet for G-2S6R8YEWQM was removed on 2026-12-15. */}
         <Script id="gtm-init" strategy="afterInteractive">
           {`
             (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -121,18 +123,6 @@ export default function RootLayout({ children }) {
             style={{ display: 'none', visibility: 'hidden' }}
           />
         </noscript>
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-2S6R8YEWQM"
-          strategy="afterInteractive"
-        />
-        <Script id="gtag-init" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', 'G-2S6R8YEWQM');
-          `}
-        </Script>
         {/* Meta (Facebook) Pixel — loaded on every page for Meta Ads tracking (PageView).
             Conversion events (Lead / Purchase) are fired on /thank-you. */}
         <Script id="meta-pixel" strategy="afterInteractive">
