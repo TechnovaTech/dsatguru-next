@@ -14,7 +14,7 @@ Official profiles: [Facebook](https://www.facebook.com/dsatguru), [Instagram](ht
 - [SAT Reading & Writing](https://dsatguru.com/sat-reading-writing): Digital SAT Reading and Writing prep
 
 ## Free resources
-- [Free DSAT Demo Test](https://dsatguru.com/demo-test): two modules, real exam interface, instant scoring, no signup
+- [Free DSAT Demo Test](https://dsatguru.com/demo-test): two modules, real exam interface, instant scoring, no account needed (enter name and email to start)
 - [Free SAT Diagnostic Test](https://dsatguru.com/free-sat-diagnostic-test)
 - [Free SAT Practice Test](https://dsatguru.com/free-sat-practice-test)
 - [Free SAT Mock Test](https://dsatguru.com/free-sat-mock-test)

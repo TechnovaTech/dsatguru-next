@@ -7,6 +7,7 @@ import { FaWhatsapp } from 'react-icons/fa'
 import axios from 'axios'
 import { Reveal, Stagger, StaggerItem, WordReveal } from '../components/site/motion'
 import { Container, Eyebrow, cn } from '../components/site/ui'
+import { trackEvent } from '../components/analytics'
 
 const MAPS_URL = 'https://maps.app.goo.gl/1u9TRFga5tZzcW276'
 
@@ -83,6 +84,7 @@ export default function Contact() {
     setLoading(true)
     try {
       await axios.post('/api/contact', formData)
+      trackEvent('generate_lead', { lead_source: 'contact_form' })
       setStatus('success')
       setFormData({ name: '', email: '', phone: '', subject: '', message: '', sourcePage: 'Contact Us', honeypot: '' })
       setTouched({})

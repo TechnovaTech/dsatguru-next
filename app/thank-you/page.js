@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { FiCheckCircle, FiArrowRight } from 'react-icons/fi'
 import { FaWhatsapp } from 'react-icons/fa'
 import axios from 'axios'
+import { trackPurchase } from '../components/analytics'
 
 const WHATSAPP_GROUP = 'https://chat.whatsapp.com/Kra2KjiCrzSHIKBOSd03bU'
 
@@ -29,6 +30,17 @@ export default function ThankYouPage() {
     const params = new URLSearchParams(window.location.search)
     const courseId = params.get('courseId')
     const sessionId = params.get('session_id')
+
+    // GA4 purchase (through Tag Manager): only for a real Stripe return (session_id
+    // present), once per browser session so a reload is not counted twice.
+    try {
+      const key = `ga4_purchase_${sessionId}`
+      if (sessionId && !sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1')
+        trackPurchase({ transactionId: sessionId, value: Number(params.get('amount')) || undefined, courseId, type: params.get('type') })
+      }
+    } catch (e) { /* analytics is best-effort */ }
+
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null
     if (!courseId || !sessionId || !token) return
     setEnrollStatus('confirming')

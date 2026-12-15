@@ -7,6 +7,7 @@ import { FiZap, FiArrowRight, FiMail, FiUser, FiPhone, FiClock, FiBookOpen, FiCh
 import { HiSparkles } from 'react-icons/hi'
 import Link from 'next/link'
 import { programContent, CONTACT_PHONE } from '../data/programContent'
+import { trackEvent } from '../components/analytics'
 
 export default function DemoTestLanding() {
   const content = programContent['demo-test']
@@ -36,6 +37,7 @@ export default function DemoTestLanding() {
       setSubmitting(true)
       const res = await axios.post('/api/demo-test/start', form)
       const data = res.data.data
+      trackEvent('generate_lead', { lead_source: 'free_demo_test' })
       if (typeof window !== 'undefined') {
         sessionStorage.setItem('demoTestSession', JSON.stringify(data))
       }

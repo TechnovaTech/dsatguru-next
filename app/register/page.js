@@ -6,6 +6,7 @@ import { FiArrowLeft, FiArrowRight, FiEye, FiEyeOff, FiMail, FiLock, FiUser, FiS
 import { useAuth, isTokenExpired, roleHome } from '../components/AuthContext'
 import axios from 'axios'
 import { Alert, AuthShell, EyeToggle, Field, FormTitle, codeInput, fieldInput, primaryButton, textLink } from '../components/site/auth'
+import { trackEvent } from '../components/analytics'
 
 const perks = [
   'Full access to DSAT & PSAT programs, live classes, and schedules',
@@ -105,6 +106,7 @@ export default function Register() {
     try {
       const res = await axios.post('/api/auth/verify-otp', { email: formData.email, otp, type: 'register' })
       login(res.data.token, res.data.user)
+      trackEvent('sign_up', { method: 'email' })
       router.push(returnTo || '/dashboard')
     } catch (err) {
       setErrors({ otp: err.response?.data?.error || 'Invalid OTP. Please try again.' })
