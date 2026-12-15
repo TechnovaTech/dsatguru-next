@@ -1,6 +1,14 @@
-import { getPostBySlug } from '../data'
+import { getAllPosts, getPostBySlug } from '../data'
 
 const BASE_URL = 'https://dsatguru.com'
+
+// Only the slugs in the post data are built. Any other /blog/... address returns
+// a real 404 instead of a "not found" page with a 200 status.
+export const dynamicParams = false
+
+export function generateStaticParams() {
+  return getAllPosts().map((post) => ({ slug: post.slug }))
+}
 
 // Posts store dates like 'Jan 12, 2026'; structured data wants ISO 8601.
 function toIsoDate(value) {
