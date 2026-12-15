@@ -292,13 +292,14 @@ export default function Header() {
         </div>
       ) : null}
 
-      {/* Back to top */}
+      {/* Back to top. On phones the WhatsApp and call buttons sit bottom-right
+          (site/FloatingContact.js), so the arrow goes above them. */}
       {showScrollTop ? (
         <button
           type="button"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           aria-label="Scroll to top"
-          className="animate-pop fixed bottom-6 right-6 z-50 grid size-12 place-items-center bg-cta text-on-cta shadow-[0_20px_40px_-16px_#000000b3] transition-colors hover:bg-cta-hover"
+          className="animate-pop fixed bottom-[136px] right-4 z-50 grid size-12 place-items-center bg-cta text-on-cta shadow-[0_20px_40px_-16px_#000000b3] transition-colors hover:bg-cta-hover sm:bottom-6 sm:right-6"
         >
           <LuArrowUp className="size-5" />
         </button>
