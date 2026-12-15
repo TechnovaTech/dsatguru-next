@@ -8,6 +8,119 @@
 
 export const newPosts = [
   {
+    slug: 'what-is-the-dsat',
+    title: 'What Is the DSAT? Digital SAT Format, Sections, Timing and Scoring',
+    metaTitle: 'What Is the DSAT? Full Form, Format and Scoring',
+    metaDescription:
+      'DSAT means the Digital SAT: a 98-question adaptive test, 2 hours 14 minutes long, scored 400-1600. See the sections, timing, question types and next steps.',
+    category: 'Exam Basics',
+    readingTime: '5 min read',
+    date: 'Dec 15, 2026',
+    author: 'DSATGURU Academic Team',
+    image: '/b5.png',
+    imageAlt: 'Study desk with a laptop, weekly planner and notebooks for Digital SAT preparation',
+    badgeColor: 'bg-amber-100 text-amber-700',
+    thumbnailTone: 'from-amber-500 via-orange-500 to-red-500',
+    summary:
+      'DSAT means the Digital SAT. The format in plain words: two adaptive sections, 98 questions, 2 hours 14 minutes of testing and a score from 400 to 1600.',
+    heroText:
+      'DSAT is the short name many students and tutors use for the Digital SAT, the version of the SAT you take on a laptop or tablet. It has two sections, Reading and Writing and Math, with 98 questions in 2 hours and 14 minutes, and it is scored from 400 to 1600.',
+    sections: [
+      {
+        heading: 'What does DSAT stand for?',
+        body: 'DSAT stands for Digital SAT. College Board, which makes the test, simply calls it the SAT. The letters SAT once stood for Scholastic Aptitude Test, but today SAT is the name of the test and no longer an abbreviation. Students outside the United States have taken the digital version since March 2023, and students in the United States since March 2024.',
+      },
+      {
+        heading: 'DSAT format at a glance',
+        body: 'The test has two sections, and each section is split into two timed modules.',
+        bullets: [
+          'Reading and Writing: 54 questions in 64 minutes (two modules of 27 questions, 32 minutes each)',
+          'Break: 10 minutes',
+          'Math: 44 questions in 70 minutes (two modules of 22 questions, 35 minutes each)',
+          'Total: 98 questions in 2 hours and 14 minutes, not counting the break',
+          'Score: 400 to 1600',
+        ],
+      },
+      {
+        heading: 'How the adaptive modules work',
+        body: 'Each section starts with a first module that mixes easy, medium and hard questions. How you do on it decides whether your second module is easier or harder. The harder second module is the one that leads to the highest scores, so accuracy in the first module matters.',
+      },
+      {
+        heading: 'What the Reading and Writing section tests',
+        body: 'Each question has its own short passage or pair of passages, from about 25 to 150 words, so there are no long reading passages. All questions are multiple choice and cover four areas.',
+        bullets: [
+          'Craft and Structure: words in context, text structure and purpose, links between two texts',
+          'Information and Ideas: central ideas, evidence from text and data, inferences',
+          'Standard English Conventions: sentence boundaries, punctuation and grammar',
+          'Expression of Ideas: transitions and using notes to meet a writing goal',
+        ],
+      },
+      {
+        heading: 'What the Math section tests',
+        body: 'Most Math questions are multiple choice, and about one in four asks you to type in your own answer. You can use a calculator on every question, and the testing app includes a Desmos graphing calculator.',
+        bullets: [
+          'Algebra: linear equations, inequalities and systems',
+          'Advanced Math: quadratic, exponential and other nonlinear functions',
+          'Problem-Solving and Data Analysis: ratios, percentages, probability and statistics',
+          'Geometry and Trigonometry: area, volume, angles, triangles, circles and right-triangle trigonometry',
+        ],
+      },
+      {
+        heading: 'How DSAT scoring works',
+        body: 'You get a Reading and Writing score and a Math score, each from 200 to 800, which add up to your total. Wrong answers do not lose points, so answer every question. A few questions in each module are unscored pretest questions that College Board is trying out, and you cannot tell which ones they are.',
+      },
+      {
+        heading: 'Where you take the DSAT',
+        body: 'You take it in the College Board Bluebook app at a test center or at your school, not at home. You need a supported laptop or tablet, either your own or one from your school. Test dates, fees, supported devices and registration rules are on the College Board website and can change, so check them there.',
+      },
+      {
+        heading: 'How to start preparing',
+        body: 'Begin by finding your starting point, then work on the areas where you lose the most points.',
+        bullets: [
+          'Take a diagnostic or demo test to see your level. The DSATGURU demo test is free and needs no account.',
+          'Take a full official practice test in the Bluebook app to see the real format.',
+          'Write down every missed question and why you missed it.',
+          'Practise your weakest skills first, then move to timed modules.',
+        ],
+      },
+    ],
+    keyTakeaways: [
+      'DSAT means the Digital SAT, which College Board calls the SAT.',
+      'Two sections and four modules: 98 questions in 2 hours 14 minutes, plus a 10-minute break.',
+      'The second module of each section is easier or harder depending on the first.',
+      'Scores run from 400 to 1600, with no penalty for wrong answers.',
+    ],
+    faqs: [
+      {
+        question: 'What is the full form of DSAT?',
+        answer: 'DSAT is short for Digital SAT. College Board simply calls the test the SAT.',
+      },
+      {
+        question: 'Is the DSAT different from the SAT?',
+        answer: 'No. DSAT is another name for the current SAT, which is digital and replaced the paper SAT.',
+      },
+      {
+        question: 'How long is the DSAT?',
+        answer:
+          'The testing time is 2 hours and 14 minutes: 64 minutes for Reading and Writing and 70 minutes for Math, plus a 10-minute break.',
+      },
+      {
+        question: 'How many questions are on the DSAT?',
+        answer: 'There are 98 questions: 54 in Reading and Writing and 44 in Math.',
+      },
+      {
+        question: 'Can I take the DSAT at home?',
+        answer: 'No. You take it in the Bluebook app at a test center or at your school.',
+      },
+      {
+        question: 'What is a good DSAT score?',
+        answer:
+          'It depends on the colleges you are applying to. Look up the middle 50% score range of each one and aim for it.',
+      },
+    ],
+  },
+
+  {
     slug: 'digital-sat-scoring-explained',
     title: 'Digital SAT Scoring Explained: How Your 400-1600 Score Is Calculated',
     metaTitle: 'Digital SAT Scoring Explained: How the 400-1600 Score Works',
