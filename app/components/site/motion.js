@@ -81,19 +81,29 @@ export function WordReveal({ as = 'h1', text, accent = 0, className, delay = 0, 
   )
 }
 
-// A number that counts up the first time it scrolls into view. Non-numeric values (e.g. "24/7") are shown as is.
+// A number that counts up the first time it scrolls into view. The server HTML carries the real number,
+// because search engines and AI crawlers do not run the animation and would otherwise read "0".
+// A number already on screen at load stays as it is. Text without a number is shown as is.
 export function CountUp({ value, className }) {
   const ref = useRef(null)
   const seen = useInView(ref, { once: true, amount: 0.6 })
   const m = String(value).match(/^([^0-9]*)([0-9][0-9,.]*)(.*)$/)
   const target = m ? Number(m[2].replace(/,/g, '')) : null
   const decimals = m && m[2].includes('.') ? m[2].split('.')[1].length : 0
-  const [shown, setShown] = useState(m ? 0 : null)
+  const [shown, setShown] = useState(target)
+  const [counting, setCounting] = useState(false)
   useEffect(() => {
-    if (!seen || target == null) return
+    if (!ref.current || target == null) return
+    const box = ref.current.getBoundingClientRect()
+    if (box.top < window.innerHeight && box.bottom > 0) return
+    setShown(0)
+    setCounting(true)
+  }, [target])
+  useEffect(() => {
+    if (!counting || !seen) return
     const c = animate(0, target, { duration: 1.4, ease, onUpdate: (v) => setShown(v) })
     return () => c.stop()
-  }, [seen, target])
+  }, [counting, seen, target])
   if (!m) return <span className={className}>{value}</span>
   const n = shown.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
   return (
