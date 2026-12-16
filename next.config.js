@@ -67,15 +67,25 @@ const nextConfig = {
         destination: '/sat-study-guide',
         permanent: true,
       },
-      // PSAT removed — redirect any old PSAT URL to home
+      // PSAT removed: send each old PSAT address to the closest SAT page. Sending
+      // them all to the home page was reported by Google as a "soft 404".
+      { source: '/programs/psat/math-section', destination: '/sat-math', permanent: true },
+      { source: '/programs/psat/reading-and-writing-section', destination: '/sat-reading-writing', permanent: true },
+      { source: '/programs/psat/mock-test', destination: '/free-sat-mock-test', permanent: true },
+      { source: '/programs/psat/live-bootcamp-course', destination: '/sat-bootcamp-courses', permanent: true },
+      { source: '/psat/math', destination: '/sat-math', permanent: true },
+      { source: '/psat/reading-writing', destination: '/sat-reading-writing', permanent: true },
+      { source: '/psat/bootcamp-courses', destination: '/sat-bootcamp-courses', permanent: true },
+      { source: '/psat/individual-tutoring', destination: '/sat-individual-tutoring', permanent: true },
+      { source: '/psat-study-guide', destination: '/sat-study-guide', permanent: true },
+      { source: '/free-psat-diagnostic-test', destination: '/free-sat-diagnostic-test', permanent: true },
+      { source: '/free-psat-mock-test', destination: '/free-sat-mock-test', permanent: true },
+      { source: '/free-psat-practice-test', destination: '/free-sat-practice-test', permanent: true },
+      // Any other old PSAT address goes home
       { source: '/programs/psat', destination: '/', permanent: true },
       { source: '/programs/psat/:path*', destination: '/', permanent: true },
       { source: '/psat', destination: '/', permanent: true },
       { source: '/psat/:path*', destination: '/', permanent: true },
-      { source: '/psat-study-guide', destination: '/', permanent: true },
-      { source: '/free-psat-diagnostic-test', destination: '/', permanent: true },
-      { source: '/free-psat-mock-test', destination: '/', permanent: true },
-      { source: '/free-psat-practice-test', destination: '/', permanent: true },
       // Blog URL redirects
       {
         source: '/blog/digital-sat-study-plan-8-weeks',
