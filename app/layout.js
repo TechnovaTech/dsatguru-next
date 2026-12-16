@@ -90,10 +90,14 @@ export const metadata = {
   verification: {
     google: 'oiH_6dKW-lPMKtoR8WH7sQDkqZ-_3Oe6uy7BxLZdhWA',
   },
+  // Square on purpose: Google only shows a 1:1 site icon next to search results.
   icons: {
-    icon: '/logo (2).png',
-    shortcut: '/logo (2).png',
-    apple: '/logo (2).png',
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: '/favicon.ico',
+    apple: '/apple-icon.png',
   },
   // Homepage canonical only. Each indexable route sets its own alternates.canonical
   // in its layout.js, so pages no longer all canonicalise to the homepage.
