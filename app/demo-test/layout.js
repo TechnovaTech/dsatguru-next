@@ -8,7 +8,8 @@ export const metadata = {
     title: 'Free DSAT Demo Test Online: Digital SAT, No Account Needed',
     description: 'Experience the real DSAT interface with a free demo test. Math + Reading & Writing modules with instant animated scoring.',
     type: 'website',
-    siteName: 'DSATGuru'
+    siteName: 'DSATGuru',
+    images: [{ url: '/logo-dsg-square.png', width: 1400, height: 1400, alt: 'DSATGURU - Score higher, dream bigger' }]
   },
   twitter: {
     card: 'summary_large_image',

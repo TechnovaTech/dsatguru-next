@@ -18,6 +18,7 @@ export const metadata = {
     title: 'SAT Prep Blog | Digital SAT Study Plans, Tips & Strategies',
     description:
       'Free Digital SAT study plans, Math and Reading & Writing strategies, and test-day tips from the DSATGURU academic team.',
+    images: [{ url: '/logo-dsg-square.png', width: 1400, height: 1400, alt: 'DSATGURU - Score higher, dream bigger' }],
   },
 }
 

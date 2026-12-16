@@ -74,20 +74,18 @@ export const metadata = {
     follow: true,
     googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
   },
+  // No url, title or description here on purpose: pages inherit this block, so
+  // each one would announce itself as the homepage when shared. Next.js fills
+  // the title and description from each page's own metadata.
   openGraph: {
     type: 'website',
     siteName: 'DSATGURU',
-    url: BASE_URL,
-    title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
-    images: [{ url: '/logo-dsg.png', alt: 'DSATGURU - Score higher, dream bigger' }],
+    images: [{ url: '/logo-dsg-square.png', width: 1400, height: 1400, alt: 'DSATGURU - Score higher, dream bigger' }],
   },
   twitter: {
     card: 'summary',
     site: '@DsatGuru_',
-    title: HOME_TITLE,
-    description: HOME_DESCRIPTION,
-    images: ['/logo-dsg.png'],
+    images: ['/logo-dsg-square.png'],
   },
   verification: {
     google: 'oiH_6dKW-lPMKtoR8WH7sQDkqZ-_3Oe6uy7BxLZdhWA',
