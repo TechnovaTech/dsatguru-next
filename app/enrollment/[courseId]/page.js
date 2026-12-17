@@ -302,7 +302,7 @@ export default function EnrollmentPage() {
               </div>
             </div>
             <div className="grid grid-cols-3 border border-line">
-              {[['4,000+', 'Questions'], ['99%', 'Success'], ['+260', 'Avg Gain']].map(([n, l]) => (
+              {[['20,000+', 'Questions'], ['99%', 'Success'], ['+260', 'Avg Gain']].map(([n, l]) => (
                 <div key={l} className="border-r border-line p-4 text-center last:border-r-0">
                   <div className="display text-[2rem] leading-none">{n}</div>
                   <div className="mt-2 font-code text-[11px] uppercase tracking-[0.1em] text-muted">{l}</div>

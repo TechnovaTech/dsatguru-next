@@ -37,7 +37,7 @@ const highlightCards = [
 ]
 
 const featuresTop = [
-  { icon: LuLibrary, title: '4000+', subtitle: 'Practice Questions' },
+  { icon: LuLibrary, title: '20,000+', subtitle: 'Practice Questions' },
   { icon: LuListChecks, title: '25+', subtitle: 'Adaptive Tests' },
   { icon: LuPresentation, title: 'Live Prep', subtitle: 'Bootcamp & Intense' },
   { icon: LuUser, title: 'One-on-One', subtitle: 'Tutoring' },

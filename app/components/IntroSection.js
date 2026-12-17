@@ -4,7 +4,7 @@ import { CountUp, Reveal, Stagger, StaggerItem } from './site/motion'
 import { Container, Eyebrow } from './site/ui'
 
 const stats = [
-  { number: '4,000+', label: 'Practice Questions' },
+  { number: '20,000+', label: 'Practice Questions' },
   { number: '10+', label: 'Years Experience' },
   { number: '99%+', label: 'Success Rate' },
 ]
@@ -33,7 +33,7 @@ export default function IntroSection() {
           <p className="mt-5 text-[17px] leading-relaxed text-ink-2">
             An innovative SAT preparation platform, empowering students with personalized SAT exam prep, advanced study
             tools, and proven strategies. We offer structured courses, live and online classes, adaptive practice tests,
-            and over 4,000 realistic questions to strengthen your weak areas and maximize your score.
+            and over 20,000 realistic questions to strengthen your weak areas and maximize your score.
           </p>
           <p className="mt-4 text-[17px] leading-relaxed text-muted">
             With over 10 years of experience, we focus on what truly matters — helping students make the most of their

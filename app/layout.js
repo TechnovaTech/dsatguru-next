@@ -28,7 +28,7 @@ const ORG_JSON_LD = {
       logo: `${BASE_URL}/logo-dsg-square.png`,
       slogan: 'Score higher, dream bigger!',
       description:
-        'DSATGURU offers online Digital SAT preparation: live classes, one-on-one tutoring, a 4,000+ question practice bank, and free full-length practice tests.',
+        'DSATGURU offers online Digital SAT preparation: live classes, one-on-one tutoring, a 20,000+ question practice bank, and free full-length practice tests.',
       telephone: '+1-329-239-8577',
       email: 'info@dsatguru.com',
       contactPoint: {
@@ -63,7 +63,7 @@ const ORG_JSON_LD = {
 // prep") — Search Console, 28 days to 2026-12-13: "dsat" 1,403 impressions, 0 clicks.
 const HOME_TITLE = 'DSAT Prep Online: Digital SAT Classes & Free Demo Test'
 const HOME_DESCRIPTION =
-  'DSAT prep from DSATGURU: live Digital SAT classes, 1-on-1 tutoring, 4,000+ practice questions and a free demo test with instant scoring.'
+  'DSAT prep from DSATGURU: live Digital SAT classes, 1-on-1 tutoring, 20,000+ practice questions and a free demo test with instant scoring.'
 
 export const metadata = {
   title: HOME_TITLE,

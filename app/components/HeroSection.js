@@ -19,11 +19,11 @@ import { Container, Eyebrow, cn } from './site/ui'
 const slide = {
   pre: 'Boost Your',
   highlight: 'Digital SAT Score',
-  sub: 'Personalized study plans, 4,000+ realistic Digital SAT practice questions, and proven strategies to raise your score by 200+ points.',
+  sub: 'Personalized study plans, 20,000+ realistic Digital SAT practice questions, and proven strategies to raise your score by 200+ points.',
 }
 
 const stats = [
-  { value: '4,000+', label: 'Practice Questions' },
+  { value: '20,000+', label: 'Practice Questions' },
   { value: '99%+', label: 'Success Rate' },
   { value: '10+', label: 'Years Experience' },
   { value: '24/7', label: 'Online Support' },

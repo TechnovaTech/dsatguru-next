@@ -75,7 +75,7 @@ const daysFromNow = (d) => new Date(Date.now() + d * 86400000)
   // ---- Question Bank (course type) ----
   const qbank = await Courses.create({
     title: 'DSAT Master Question Bank',
-    description: '4,000+ adaptive Digital SAT questions across Math and Reading & Writing.',
+    description: '20,000+ adaptive Digital SAT questions across Math and Reading & Writing.',
     type: 'question_bank',
     questionBankType: 'Mathematics',
     price: 49,

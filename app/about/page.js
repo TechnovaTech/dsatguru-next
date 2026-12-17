@@ -5,7 +5,7 @@ import { Button, Container, Eyebrow, IconTile } from '../components/site/ui'
 
 const stats = [
   { icon: LuClock, value: '10+', label: 'Years Experience' },
-  { icon: LuBookOpen, value: '4,000+', label: 'Practice Questions' },
+  { icon: LuBookOpen, value: '20,000+', label: 'Practice Questions' },
   { icon: LuTrophy, value: '99%', label: 'Success Rate' },
   { icon: LuUsers, value: '10,000+', label: 'Students Helped' },
 ]

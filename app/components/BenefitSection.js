@@ -20,7 +20,7 @@ const benefits = [
     icon: LuRocket,
     title: 'Get the Confidence You Need',
     description:
-      "With over 4,000 practice questions and 25+ adaptive tests, our program ensures you'll walk into test day with the confidence to perform at your very best.",
+      "With over 20,000 practice questions and 25+ adaptive tests, our program ensures you'll walk into test day with the confidence to perform at your very best.",
   },
 ]
 
